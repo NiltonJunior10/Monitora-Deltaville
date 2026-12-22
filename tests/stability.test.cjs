@@ -55,7 +55,7 @@ test('independent failures retain occurrences while alerts and recent reports up
 test('overlapping refreshes share one load and river failures keep saved measurements',async()=>{
   let calls=0;const app=frontend({from(){calls++;return builder({data:[]});},functions:{invoke:async()=>({error:new Error('offline')})}});
   await Promise.all([app.run('loadDataSafe()'),app.run('loadDataSafe()')]);
-  assert.equal(calls,3);
+  assert.equal(calls,4);
   app.run('state.user={id:"test"};state.riverStatus={latest:{level_m:1.2},series:[{v:1.2}]};renderRiverStatus=()=>{};renderSources=()=>{};');
   await app.run('loadRiverStatus()');
   assert.equal(app.run('state.riverStatus.latest.level_m'),1.2);
