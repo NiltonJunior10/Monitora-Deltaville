@@ -1344,10 +1344,11 @@
       <div class="sheet-head"><div><p class="kicker">PERFIL</p><h2>Editar cadastro</h2></div><button class="icon-btn" data-close="profile" aria-label="Fechar"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
       <form id="editProfileForm" class="form">
         <div class="grid2"><label>Nome<input id="editFirstName" required maxlength="60"></label><label>Sobrenome<input id="editLastName" required maxlength="80"></label></div>
-        <label>Condomínio<select id="editCondominium" required></select></label>
+        <label>Condomínio<select id="editCondominium" disabled aria-disabled="true"></select></label>
         <label>Casa ou lote
-          <input id="editHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
+          <input id="editHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocomplete="off" placeholder="Casa, lote ou unidade" disabled aria-disabled="true">
         </label>
+        <p class="muted profile-unit-help">A alteração de condomínio ou unidade precisa ser feita pela administração para preservar seu acesso.</p>
         <p class="error" id="editProfileError"></p>
         <button class="primary wide" type="submit">Salvar alterações</button>
       </form>
