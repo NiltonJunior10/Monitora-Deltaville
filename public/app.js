@@ -65,7 +65,7 @@ function renderSources(){
   const hosts=[$("#monitoringSources"),$("#homeMonitoringSources"),$("#mobileMonitoringSources")].filter(Boolean);if(!hosts.length)return;
   const river=state.riverStatus;
   const sourceText=river?.connection_state==='ok'?"Medição disponível":river?.connection_state==='stale'?"Medição desatualizada":river?.connection_state==='degraded'?"Fonte com falha recente":river?.connection_state==='source_not_configured'?"Integração automática suspensa — fonte atual em validação":"Consulta indisponível ou pendente";
-  const riverSourceLink='<a href="https://monitoramento.defesacivil.sc.gov.br/mapa" target="_blank" rel="noopener noreferrer">Consultar mapa oficial da Defesa Civil de SC</a>';
+  const riverSourceLink='<a href="https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/" target="_blank" rel="noopener noreferrer">Estação Biguaçu–CASAN (EPAGRI/CIRAM)</a> · <a href="https://monitoramento.defesacivil.sc.gov.br/mapa" target="_blank" rel="noopener noreferrer">Rede estadual da Defesa Civil</a>';
   let weatherText="Consulta pendente",weatherProvider="Google Weather";
   try{
     const cached=JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||"null");
