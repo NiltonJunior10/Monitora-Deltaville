@@ -1,6 +1,6 @@
-# Monitora Deltaville — v6.9.0
+# Monitora Deltaville — v7.1.0
 
-Dashboard comunitário responsivo com interface mobile e web em linguagem visual iOS 27, tema claro/escuro e monitoramento climático local.
+Plataforma comunitária responsiva para segurança, monitoramento ambiental, ocorrências, alertas e agenda de eventos do bairro, com interface mobile e desktop, tema claro/escuro e arquitetura baseada em Supabase.
 
 ## Estrutura
 
@@ -66,3 +66,8 @@ No Google Cloud, habilite a **Weather API** e restrinja a chave para essa API. O
 Em um único cache ativo, isso corresponde a aproximadamente **4.440 chamadas Google/mês** em funcionamento contínuo, abaixo da franquia mensal de 10.000 eventos da SKU Weather Usage. Como cache de edge não é um contador global, configure também uma cota de uso conservadora no Google Cloud para impedir gastos inesperados.
 
 Se a chave não estiver configurada ou o Google estiver temporariamente indisponível, o frontend usa Open-Meteo automaticamente, sem interromper o card de previsão.
+
+
+## Agenda comunitária — v7.1.0
+
+A agenda do bairro permite à administração publicar eventos de feiras, música, cultura, esporte e atividades comunitárias. Moradores autenticados consultam eventos publicados, filtram por categoria e recebem atualização em tempo real. O banco usa RLS: leitura restrita a moradores autenticados e publicação/moderação exclusiva de administradores. A tabela `community_events` integra a publicação `supabase_realtime`.
