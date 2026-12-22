@@ -71,3 +71,8 @@ Se a chave não estiver configurada ou o Google estiver temporariamente indispon
 ## Agenda comunitária — v7.1.0
 
 A agenda do bairro permite à administração publicar eventos de feiras, música, cultura, esporte e atividades comunitárias. Moradores autenticados consultam eventos publicados, filtram por categoria, compartilham a programação e recebem atualização em tempo real. O banco usa RLS: leitura restrita a moradores autenticados e publicação/moderação exclusiva de administradores. A tabela `community_events` integra a publicação `supabase_realtime`.
+
+
+## Monitoramento do Rio Biguaçu
+
+A estação Biguaçu–CASAN possui página oficial própria da EPAGRI/CIRAM. O aplicativo direciona o morador a essa página e à Rede Integrada da Defesa Civil. A ingestão automática permanece desligada até que um endpoint público estável, a frequência de atualização, a unidade e os horários das leituras sejam tecnicamente confirmados. O aplicativo não preenche lacunas com estimativas nem apresenta leituras antigas como atuais.
