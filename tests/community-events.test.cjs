@@ -19,7 +19,7 @@ function helpers(){
   const filters=['all','market','music','culture','sports','community','other'].map(value=>({
     dataset:{eventFilter:value},classList:{toggle(name,on){this[name]=on;}},setAttribute(name,val){this[name]=val;}
   }));
-  const context={state,Date,Intl,console,esc:value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch])),$:selector=>selector==='#eventCategoryFilters [data-event-filter]'?filters:(nodes[selector]||null),$:()=>[]};
+  const context={state,Date,Intl,console,esc:value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch])),$:selector=>selector==='#eventCategoryFilters [data-event-filter]'?filters:(nodes[selector]||null)};
   vm.runInNewContext(app.slice(start,end)+'\nthis.api={eventCardMarkup,renderCommunityEvents,COMMUNITY_EVENT_META};',context);
   return {api:context.api,state,nodes,filters};
 }
