@@ -17,16 +17,14 @@ function switchAccessMode(mode){
   $("#accessSubtitle").textContent=titles[mode][1];
 }
 function normalizeHouseLotInput(value){
-  return String(value||"").replace(/\D/g,"");
+  return String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").slice(0,40);
 }
 function validHouseLot(value){
   const raw=normalizeHouseLotInput(value);
-  if(!raw)return false;
-  const n=Number(raw);
-  return Number.isInteger(n)&&n>=1&&n<=500;
+  return raw.length>=1 && raw.length<=40 && /[\p{L}\p{N}]/u.test(raw);
 }
 function houseLotError(){
-  return "Informe um número de casa/lote entre 1 e 500.";
+  return "Informe a identificação da casa, lote ou unidade (até 40 caracteres).";
 }
 function maskAllPins(){
   $$(".pin-field").forEach(input=>input.type="password");
@@ -94,7 +92,7 @@ async function handleLogin(e){
   const house=$("#loginHouseLot").value.trim();
   if(!validHouseLot(house)){err.textContent=houseLotError();$("#loginHouseLot").focus();return;}
   try{
-    const payload={action:"login",condominium_id:$("#loginCondominium").value,house_or_lot:String(Number(normalizeHouseLotInput(house))),pin:$("#loginPin").value.trim()};
+    const payload={action:"login",condominium_id:$("#loginCondominium").value,house_or_lot:normalizeHouseLotInput(house),pin:$("#loginPin").value.trim()};
     const data=await residentAccess(payload);
     await applyReturnedSession(data.session);
     toast("Acesso realizado.");
@@ -110,7 +108,7 @@ async function handleRegister(e){
   if(!validHouseLot(house)){err.textContent=houseLotError();$("#registerHouseLot").focus();return;}
   if(pin!==pin2){err.textContent="Os PINs não são iguais.";return;}
   try{
-    const payload={action:"register",first_name:$("#registerFirstName").value.trim(),last_name:$("#registerLastName").value.trim(),condominium_id:$("#registerCondominium").value,house_or_lot:String(Number(normalizeHouseLotInput(house))),pin};
+    const payload={action:"register",first_name:$("#registerFirstName").value.trim(),last_name:$("#registerLastName").value.trim(),condominium_id:$("#registerCondominium").value,house_or_lot:normalizeHouseLotInput(house),pin};
     const data=await residentAccess(payload);
     await applyReturnedSession(data.session);
     toast("Cadastro criado. Guarde seu PIN.");
@@ -139,7 +137,7 @@ async function handleLegacyClaim(e){
   if(!validHouseLot(house)){err.textContent=houseLotError();$("#legacyHouseLot").focus();return;}
   if(pin!==pin2){err.textContent="Os PINs não são iguais.";return;}
   try{
-    const payload={action:"claim_legacy",first_name:$("#legacyFirstName").value.trim(),last_name:$("#legacyLastName").value.trim(),condominium_id:$("#legacyCondominium").value,house_or_lot:String(Number(normalizeHouseLotInput(house))),pin};
+    const payload={action:"claim_legacy",first_name:$("#legacyFirstName").value.trim(),last_name:$("#legacyLastName").value.trim(),condominium_id:$("#legacyCondominium").value,house_or_lot:normalizeHouseLotInput(house),pin};
     const data=await residentAccess(payload);
     await applyReturnedSession(data.session);
     toast("Cadastro recuperado. Agora você pode usar o mesmo PIN em outros aparelhos.");
