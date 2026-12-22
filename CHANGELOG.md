@@ -7,6 +7,7 @@
 - Eventos sincronizados em tempo real, destacados na página inicial e compartilháveis pelo menu nativo do aparelho.
 - Correção do perfil para impedir alteração isolada de condomínio/unidade sem atualizar a credencial de acesso.
 - Validação de identificadores de unidade no servidor, com suporte a códigos alfanuméricos e limite de 40 caracteres.
+- Link direto à página oficial da estação Biguaçu–CASAN e à rede estadual da Defesa Civil; ingestão automática segue suspensa até validação técnica do endpoint.
 - Invalidação do cache do PWA para disponibilizar os novos recursos.
 
 # v7.0.57 — Limpeza do CSS do rodapé (bottom-nav)
