@@ -31,15 +31,15 @@ function snapshotKey(){return `monitora_snapshot_v1_${state.user?.id||"none"}`;}
 function saveSnapshot(){
   if(!state.user||!state.profile)return;
   try{
-    const {profile,condominiums,locations,occurrences,recentResolved,alerts,riverStatus,sourceUpdatedAt}=state;
-    localStorage.setItem(snapshotKey(),JSON.stringify({savedAt:Date.now(),profile,condominiums,locations,occurrences,recentResolved,alerts,riverStatus,sourceUpdatedAt}));
+    const {profile,condominiums,locations,occurrences,recentResolved,alerts,communityEvents,riverStatus,sourceUpdatedAt}=state;
+    localStorage.setItem(snapshotKey(),JSON.stringify({savedAt:Date.now(),profile,condominiums,locations,occurrences,recentResolved,alerts,communityEvents,riverStatus,sourceUpdatedAt}));
   }catch(_){/* Storage may be disabled or full; live use still works. */}
 }
 function restoreSnapshot(){
   try{
     const cached=JSON.parse(localStorage.getItem(snapshotKey())||"null");
     if(!cached||cached.profile?.user_id!==state.user?.id||Date.now()-cached.savedAt>7*86400000)return;
-    for(const key of ["profile","condominiums","locations","occurrences","recentResolved","alerts","riverStatus","sourceUpdatedAt"]){
+    for(const key of ["profile","condominiums","locations","occurrences","recentResolved","alerts","communityEvents","riverStatus","sourceUpdatedAt"]){
       if(cached[key]!=null)state[key]=cached[key];
     }
     state.connectionDegraded=true;
@@ -113,7 +113,7 @@ function isMapGestureTarget(target){
 }
 
 const state = {
-  user:null, profile:null, isAdmin:false, adminUsers:[], adminOccurrences:[], adminAlerts:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], riverStatus:null, weatherAlerts:null,
+  user:null, profile:null, isAdmin:false, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, weatherAlerts:null,
   maps:{}, markers:{home:[],full:[]}, filter:"all", alertFilter:"all",
   installPrompt:null, initialized:false, realtimeChannel:null,
   avenueLayers:{home:[],full:[]}, lakeLayers:{home:[],full:[]}, riverLayers:{home:[],full:[]},
@@ -429,6 +429,7 @@ function navigate(page){
   document.body.classList.toggle("map-open",page==="map");
   window.scrollTo({top:0,behavior:"auto"});
   if(page==="reports")renderReports();
+  if(page==="events")renderCommunityEvents();
   if(page==="admin")loadAdminData();
   if(page==="map"){
     setTimeout(syncMapBottomUI,30);
@@ -787,17 +788,18 @@ async function loadOccurrencePhotos(){
 
 // Each source commits only a successful response; failures retain its last snapshot.
 let dataLoadInFlight=null;
-async function loadData(keys=["occurrences","recentResolved","alerts"]){
+async function loadData(keys=["occurrences","recentResolved","alerts","communityEvents"]){
   const now=new Date().toISOString();
   const jobs=[
     ['occurrences',()=>db.from("occurrences").select("*, monitored_locations(name,category)").eq("status","active").gt("expires_at",now).order("created_at",{ascending:false})],
     ['recentResolved',()=>db.from("occurrences").select("*, monitored_locations(name,category)").eq("status","resolved").order("resolved_at",{ascending:false}).limit(8)],
-    ['alerts',()=>db.from("alerts").select("*, monitored_locations(name,category)").eq("active",true).or("starts_at.is.null,starts_at.lte."+now).or("ends_at.is.null,ends_at.gt."+now).order("created_at",{ascending:false})]
+    ['alerts',()=>db.from("alerts").select("*, monitored_locations(name,category)").eq("active",true).or("starts_at.is.null,starts_at.lte."+now).or("ends_at.is.null,ends_at.gt."+now).order("created_at",{ascending:false})],
+    ['communityEvents',()=>db.from("community_events").select("id,title,description,category,venue,starts_at,ends_at,organizer,contact_url,status,created_at,updated_at").eq("status","published").order("starts_at",{ascending:true}).limit(40)]
   ].filter(([key])=>keys.includes(key));
   const results=await Promise.allSettled(jobs.map(async([key,query])=>{
     const {data,error}=await query();
     if(error)throw error;
-    state[key]=key==='alerts'?(data||[]):(data||[]).map(hydrateOccurrence);
+    state[key]=["alerts","communityEvents"].includes(key)?(data||[]):(data||[]).map(hydrateOccurrence);
     state.sourceUpdatedAt={...state.sourceUpdatedAt,[key]:Date.now()};
     return key;
   }));
@@ -2814,6 +2816,7 @@ function renderAll(){
   renderDesktopRecent();
   renderReports();
   renderMobileHomeDashboard();
+  renderCommunityEvents();
   renderMapMarkers();
 }
 function renderProfile(){
