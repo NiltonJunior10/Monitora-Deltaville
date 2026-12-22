@@ -3654,8 +3654,6 @@ async function submitProfile(e){
   if(!state.user||!state.profile)return;
   const data={
     first_name:$("#editFirstName").value.trim(),
-    last_name:$("#editLastName").value.trim(),
-    first_name:$("#editFirstName").value.trim(),
     last_name:$("#editLastName").value.trim()
   };
   const errEl=$("#editProfileError"); errEl.textContent="";
