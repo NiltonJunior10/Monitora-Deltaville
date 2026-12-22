@@ -17,7 +17,8 @@ function switchAccessMode(mode){
   $("#accessSubtitle").textContent=titles[mode][1];
 }
 function normalizeHouseLotInput(value){
-  return String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").slice(0,40);
+  const raw=String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").slice(0,40);
+  return /^\d+$/.test(raw)?raw.replace(/^0+(?=\d)/,""):raw;
 }
 function validHouseLot(value){
   const raw=normalizeHouseLotInput(value);
@@ -62,7 +63,7 @@ function accessErrorMessage(code){
     LEGACY_NOT_MATCHED:"Não encontramos um cadastro antigo com esses dados. Confira nome, sobrenome, condomínio e casa/lote.",
     NAME_INVALID:"Informe nome e sobrenome corretamente.",
     MISSING_FIELDS:"Preencha todos os campos.",
-    ACCOUNT_SETUP_FAILED:"Não foi possível finalizar o acesso. Tente novamente.",
+    CONDOMINIUM_INVALID:"Selecione um condomínio válido.",\n    ACCOUNT_SETUP_FAILED:"Não foi possível finalizar o acesso. Tente novamente.",
     CREATE_USER_FAILED:"Não foi possível criar o acesso agora."
   };
   return m[code]||"Não foi possível concluir. Confira os dados e tente novamente.";
@@ -90,6 +91,7 @@ async function applyReturnedSession(session){
 async function handleLogin(e){
   e.preventDefault(); const err=$("#loginError");err.textContent="";
   const house=$("#loginHouseLot").value.trim();
+  if(!$("#loginCondominium").value){err.textContent="Selecione o condomínio.";$("#loginCondominium").focus();return;}
   if(!validHouseLot(house)){err.textContent=houseLotError();$("#loginHouseLot").focus();return;}
   try{
     const payload={action:"login",condominium_id:$("#loginCondominium").value,house_or_lot:normalizeHouseLotInput(house),pin:$("#loginPin").value.trim()};
@@ -105,6 +107,7 @@ async function handleRegister(e){
   e.preventDefault();const err=$("#registerError");err.textContent="";
   const pin=$("#registerPin").value.trim(),pin2=$("#registerPin2").value.trim();
   const house=$("#registerHouseLot").value.trim();
+  if(!$("#registerCondominium").value){err.textContent="Selecione o condomínio.";$("#registerCondominium").focus();return;}
   if(!validHouseLot(house)){err.textContent=houseLotError();$("#registerHouseLot").focus();return;}
   if(pin!==pin2){err.textContent="Os PINs não são iguais.";return;}
   try{
@@ -134,6 +137,7 @@ async function handleLegacyClaim(e){
   e.preventDefault();const err=$("#legacyError");err.textContent="";
   const pin=$("#legacyPin").value.trim(),pin2=$("#legacyPin2").value.trim();
   const house=$("#legacyHouseLot").value.trim();
+  if(!$("#legacyCondominium").value){err.textContent="Selecione o condomínio.";$("#legacyCondominium").focus();return;}
   if(!validHouseLot(house)){err.textContent=houseLotError();$("#legacyHouseLot").focus();return;}
   if(pin!==pin2){err.textContent="Os PINs não são iguais.";return;}
   try{
