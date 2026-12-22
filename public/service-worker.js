@@ -1,4 +1,4 @@
-const CACHE="monitora-deltaville-v9-experience";
+const CACHE="monitora-deltaville-v10-command-center";
 const APP_SHELL=[
   "https://unpkg.com/@supabase/supabase-js@2.113.0",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
@@ -15,6 +15,8 @@ const APP_SHELL=[
   "./redesign.css?v=3",
   "./v9-experience.css?v=1",
   "./v9-experience.js?v=1",
+  "./v10-command-center.css?v=1",
+  "./v10-command-center.js?v=1",
   "./auth.js?v=749",
   "./river.js?v=745",
   "./weather.js?v=769",
