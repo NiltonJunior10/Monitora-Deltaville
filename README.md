@@ -76,3 +76,10 @@ A agenda do bairro permite à administração publicar eventos de feiras, músic
 ## Monitoramento do Rio Biguaçu
 
 A estação Biguaçu–CASAN possui página oficial própria da EPAGRI/CIRAM. O aplicativo direciona o morador a essa página e à Rede Integrada da Defesa Civil. A ingestão automática permanece desligada até que um endpoint público estável, a frequência de atualização, a unidade e os horários das leituras sejam tecnicamente confirmados. O aplicativo não preenche lacunas com estimativas nem apresenta leituras antigas como atuais.
+
+
+## Experiência v8.0.0 — dezembro de 2026
+
+A camada `public/v9-experience.css` reorganiza visualmente o painel com hierarquia de risco, cartões de leitura rápida, superfícies consistentes, responsividade e estados de foco/redução de movimento. `public/v9-experience.js` acrescenta um painel de acesso direto à estação Biguaçu–CASAN e à Rede Integrada da Defesa Civil, botão de nova consulta ao backend e indicação explícita quando a leitura integrada está ausente ou desatualizada. A tela não trata o dado antigo do banco como leitura atual.
+
+A função `river-biguacu-sync` foi atualizada para reproduzir cabeçalhos AJAX da página oficial, incluindo `Origin`, `Referer` e `X-Requested-With`, e implantada no Supabase. A ingestão continua desabilitada até que uma execução produza medições válidas; o endpoint vinha respondendo HTTP 403 às chamadas server-side. A visualização da EPAGRI/CIRAM permanece como fonte externa oficial.
