@@ -1,4 +1,4 @@
-const CACHE="monitora-deltaville-v777-community-redesign";
+const CACHE="monitora-deltaville-v778-community-redesign";
 const APP_SHELL=[
   "https://unpkg.com/@supabase/supabase-js@2.113.0",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
@@ -18,7 +18,7 @@ const APP_SHELL=[
   "./weather.js?v=769",
   "./push.js?v=702",
   "./road-network.js?v=756",
-  "./app.js?v=776",
+  "./app.js?v=777",
   "./v6-ui.js?v=707",
   "./v8-ux.js?v=704",
   "./stability-core.js?v=702",
