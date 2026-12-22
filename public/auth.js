@@ -63,7 +63,8 @@ function accessErrorMessage(code){
     LEGACY_NOT_MATCHED:"Não encontramos um cadastro antigo com esses dados. Confira nome, sobrenome, condomínio e casa/lote.",
     NAME_INVALID:"Informe nome e sobrenome corretamente.",
     MISSING_FIELDS:"Preencha todos os campos.",
-    CONDOMINIUM_INVALID:"Selecione um condomínio válido.",\n    ACCOUNT_SETUP_FAILED:"Não foi possível finalizar o acesso. Tente novamente.",
+    CONDOMINIUM_INVALID:"Selecione um condomínio válido.",
+    ACCOUNT_SETUP_FAILED:"Não foi possível finalizar o acesso. Tente novamente.",
     CREATE_USER_FAILED:"Não foi possível criar o acesso agora."
   };
   return m[code]||"Não foi possível concluir. Confira os dados e tente novamente.";
