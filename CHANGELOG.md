@@ -4,7 +4,7 @@
 - Nova agenda comunitária com categorias para feiras, música, cultura, esporte, comunidade e outros eventos.
 - Administração de eventos com publicação, rascunho, cancelamento e reativação.
 - Segurança de eventos por RLS, leitura apenas por moradores autenticados e escrita exclusiva de administradores.
-- Eventos sincronizados em tempo real e destacados na página inicial.
+- Eventos sincronizados em tempo real, destacados na página inicial e compartilháveis pelo menu nativo do aparelho.
 - Correção do perfil para impedir alteração isolada de condomínio/unidade sem atualizar a credencial de acesso.
 - Validação de identificadores de unidade no servidor, com suporte a códigos alfanuméricos e limite de 40 caracteres.
 - Invalidação do cache do PWA para disponibilizar os novos recursos.
