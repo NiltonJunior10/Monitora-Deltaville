@@ -83,3 +83,8 @@ A estação Biguaçu–CASAN possui página oficial própria da EPAGRI/CIRAM. O 
 A camada `public/v9-experience.css` reorganiza visualmente o painel com hierarquia de risco, cartões de leitura rápida, superfícies consistentes, responsividade e estados de foco/redução de movimento. `public/v9-experience.js` acrescenta um painel de acesso direto à estação Biguaçu–CASAN e à Rede Integrada da Defesa Civil, botão de nova consulta ao backend e indicação explícita quando a leitura integrada está ausente ou desatualizada. A tela não trata o dado antigo do banco como leitura atual.
 
 A função `river-biguacu-sync` foi atualizada para reproduzir cabeçalhos AJAX da página oficial, incluindo `Origin`, `Referer` e `X-Requested-With`, e implantada no Supabase. A ingestão continua desabilitada até que uma execução produza medições válidas; o endpoint vinha respondendo HTTP 403 às chamadas server-side. A visualização da EPAGRI/CIRAM permanece como fonte externa oficial.
+
+
+## v10.0.0 — Central de monitoramento comunitário
+
+A versão 10 introduz um sistema visual completo, com identidade de central cívica de monitoramento: navegação desktop em azul profundo, painel de situação com estados de risco, cartões de leitura rápida, mapa em espaço de trabalho, formulários e cartões padronizados, acessibilidade e responsividade. A camada visual preserva os IDs e fluxos existentes para manter compatibilidade com autenticação, Supabase, Leaflet, ocorrências, clima, notificações e agenda. Os arquivos principais são `public/v10-command-center.css` e `public/v10-command-center.js`.
