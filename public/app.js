@@ -3655,13 +3655,11 @@ async function submitProfile(e){
   const data={
     first_name:$("#editFirstName").value.trim(),
     last_name:$("#editLastName").value.trim(),
-    condominium_id:$("#editCondominium").value,
-    house_or_lot:$("#editHouseLot").value.trim()
+    first_name:$("#editFirstName").value.trim(),
+    last_name:$("#editLastName").value.trim()
   };
   const errEl=$("#editProfileError"); errEl.textContent="";
-  if(!data.first_name||!data.last_name||!data.condominium_id||!data.house_or_lot){errEl.textContent="Preencha todos os campos.";return;}
-  if(!validHouseLot(data.house_or_lot)){errEl.textContent=houseLotError();return;}
-  data.house_or_lot=String(Number(normalizeHouseLotInput(data.house_or_lot)));
+  if(!data.first_name||!data.last_name){errEl.textContent="Informe nome e sobrenome.";return;}
   try{
     const {error}=await db.from("profiles").update(data).eq("user_id",state.user.id);
     if(error)throw error;
