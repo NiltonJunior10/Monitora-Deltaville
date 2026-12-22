@@ -29,11 +29,12 @@ test('agenda exposes all requested community categories',()=>{
 });
 test('event cards escape untrusted text and accept only HTTPS information links',()=>{
   const {api}=helpers();
-  const item={title:'<script>alert(1)</script>',description:'Descrição comunitária',category:'music',venue:'Praça',starts_at:'2027-01-10T18:00:00-03:00',contact_url:'javascript:alert(1)'};
+  const item={title:'<script>alert(1)</script>',description:'Descrição comunitária',category:'music',venue:'Praça',starts_at:'2027-01-10T18:00:00-03:00',contact_url:'javascript:alert(1)',id:'event-1'};
   const markup=api.eventCardMarkup(item);
   assert.ok(!markup.includes('<script>'));
   assert.ok(markup.includes('&lt;script&gt;'));
   assert.ok(!markup.includes('href="javascript:'));
+  assert.ok(markup.includes('data-share-event="event-1"'));
 });
 test('agenda filters categories and omits expired events from home preview',()=>{
   const {api,state,nodes,filters}=helpers();
