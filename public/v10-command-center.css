@@ -238,3 +238,6 @@ html[data-theme="dark"] .bottom-nav .nav-item.active{background:#1b3650!importan
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.m10-skip-link{position:fixed;z-index:5000;left:14px;top:12px;transform:translateY(-160%);padding:11px 15px;border-radius:11px;background:#fff;color:#123e70;font-size:12px;font-weight:850;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.m10-skip-link:focus{transform:translateY(0);outline:3px solid #39b9c8!important;outline-offset:3px}
