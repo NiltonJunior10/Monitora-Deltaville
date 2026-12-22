@@ -69,7 +69,14 @@ Deno.serve(async (req: Request) => {
         method: "GET",
         headers: {
           "Accept": "application/json, text/javascript, */*; q=0.01",
-          "User-Agent": "Monitora-Deltaville/1.1 river-monitor"
+          "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+          "Origin": "https://ciram.epagri.sc.gov.br",
+          "Referer": "https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/",
+          "X-Requested-With": "XMLHttpRequest",
+          "Sec-Fetch-Dest": "empty",
+          "Sec-Fetch-Mode": "cors",
+          "Sec-Fetch-Site": "same-origin",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         },
         signal: controller.signal
       });
