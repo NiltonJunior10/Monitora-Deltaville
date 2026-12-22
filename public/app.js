@@ -64,7 +64,8 @@ function renderConnection(){
 function renderSources(){
   const hosts=[$("#monitoringSources"),$("#homeMonitoringSources"),$("#mobileMonitoringSources")].filter(Boolean);if(!hosts.length)return;
   const river=state.riverStatus;
-  const sourceText=river?.connection_state==='ok'?"Medição disponível":river?.connection_state==='stale'?"Medição desatualizada":river?.connection_state==='degraded'?"Fonte com falha recente":"Consulta indisponível ou pendente";
+  const sourceText=river?.connection_state==='ok'?"Medição disponível":river?.connection_state==='stale'?"Medição desatualizada":river?.connection_state==='degraded'?"Fonte com falha recente":river?.connection_state==='source_not_configured'?"Integração automática suspensa — fonte atual em validação":"Consulta indisponível ou pendente";
+  const riverSourceLink='<a href="https://monitoramento.defesacivil.sc.gov.br/mapa" target="_blank" rel="noopener noreferrer">Consultar mapa oficial da Defesa Civil de SC</a>';
   let weatherText="Consulta pendente",weatherProvider="Google Weather";
   try{
     const cached=JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||"null");
@@ -85,7 +86,7 @@ function renderSources(){
       :"sem avisos ativos";
   }
   const pushText=state.pushEnabled?"Ativas neste aparelho":"Desativadas ou não confirmadas neste aparelho";
-  hosts.forEach(host=>host.innerHTML=`<p><b>Relatos dos moradores</b> — ${!navigator.onLine||state.connectionDegraded?"últimos dados disponíveis":"conectado"}</p><p><b>Epagri/Ciram · Rio Biguaçu</b> — ${sourceText}</p><p><b>${weatherProvider} · Previsão e avisos</b> — ${weatherText} • ${alertsText}</p><p><b>Notificações</b> — ${pushText}</p><p>Disponibilidade das fontes não indica ausência de risco na comunidade.</p>`);
+  hosts.forEach(host=>host.innerHTML=`<p><b>Relatos dos moradores</b> — ${!navigator.onLine||state.connectionDegraded?"últimos dados disponíveis":"conectado"}</p><p><b>Rio Biguaçu</b> — ${sourceText}<br>${riverSourceLink}</p><p><b>${weatherProvider} · Previsão e avisos</b> — ${weatherText} • ${alertsText}</p><p><b>Notificações</b> — ${pushText}</p><p>Disponibilidade das fontes não indica ausência de risco na comunidade.</p>`);
 }
 async function loadPushConfig(){
   const {data,error}=await db.functions.invoke("app-config",{method:"GET"});
