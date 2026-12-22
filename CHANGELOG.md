@@ -279,3 +279,11 @@
 Validação: 10 testes locais passaram, incluindo login genérico, rate limit, sincronização protegida, UPSERT/correção, falhas independentes e estados offline. A interface foi conferida em desktop 1440×1000 e mobile 390×844 com tema escuro. Nenhum dado de produção foi criado ou apagado.
 
 As bibliotecas externas permanecem em URLs versionadas porque o ambiente recusou o download para vendorização; a CSP limita origens e o service worker pré-carrega as versões fixadas.
+
+## v8.0.0 — 2026-12-22
+
+- Reorganização visual do painel inicial com hierarquia de situação, leitura rápida e cartões responsivos.
+- Nova camada de experiência com estados de conexão, transições acessíveis e suporte a preferência por movimento reduzido.
+- Painel de fonte oficial do Rio Biguaçu com atualização do backend e links diretos EPAGRI/CIRAM e Defesa Civil.
+- Identificação explícita de medições antigas/ausentes; não apresenta leitura histórica como atual.
+- Função de sincronização atualizada com cabeçalhos de requisição AJAX do portal EPAGRI/CIRAM; ingestão permanece desabilitada até validação de resposta válida.
