@@ -677,8 +677,9 @@ function renderCommunityEvents(){
   const count=$("#eventsCount");if(count)count.textContent=String(filtered.length);
 }
 function renderAdminEvents(){
-  const host=$("#adminEventsList");if(!host)return;
   const items=state.adminEvents||[];
+  const badge=$("#adminEventsBadge");if(badge)badge.textContent=String(items.length);
+  const host=$("#adminEventsList");if(!host)return;
   host.innerHTML=items.length?items.map(item=>{
     const meta=COMMUNITY_EVENT_META[item.category]||COMMUNITY_EVENT_META.other;
     const next=item.status==="published"?"cancelled":"published";
