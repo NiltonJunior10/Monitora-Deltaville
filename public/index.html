@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="v8.css?v=769">
   <link rel="stylesheet" href="river-desktop.css?v=720">
   <link rel="stylesheet" href="sidebar-desktop.css?v=758">
+  <link rel="stylesheet" href="redesign.css?v=1">
   <script src="theme-init.js?v=702"></script>
   <title>Monitora Deltaville</title>
 </head>
@@ -83,6 +84,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5.2 5-2 8 2.6 5-2v14.9l-5 2-8-2.6-5 2Z"/><path d="M8 3.2v14.9M16 5.8v14.9"/></svg>
           </span><b>Mapa</b>
         </button>
+        <button data-nav="events" class="desktop-nav-item"><span class="desktop-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h7"/></svg></span><b>Eventos</b></button>
         <button data-nav="alerts" class="desktop-nav-item">
           <span class="desktop-nav-icon desktop-nav-alert">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
@@ -631,6 +633,16 @@
         </section>
       </section>
 
+      <section class="community-events-preview" aria-labelledby="homeEventsTitle">
+        <div class="community-section-heading">
+          <div><p class="kicker">VIDA NO BAIRRO</p><h2 id="homeEventsTitle">Agenda do Deltaville</h2><p>O que está acontecendo na comunidade.</p></div>
+          <button type="button" class="community-text-link" data-nav="events">Ver agenda <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="homeEventsList" class="community-events-preview-list" aria-live="polite">
+          <div class="community-events-empty compact-empty"><b>Carregando agenda</b><span>Buscando as próximas atividades.</span></div>
+        </div>
+      </section>
+
       <section class="page" data-page="reports">
         <div class="page-title desktop-reports-title">
           <div><p class="kicker">COMUNIDADE</p><h1>Relatórios</h1><p class="muted">Visão consolidada dos registros recentes do Deltaville.</p></div>
@@ -648,6 +660,26 @@
           </div>
           <div id="reportsTypeList" class="reports-type-list"></div>
         </section>
+      </section>
+
+      <section class="page community-events-page" data-page="events">
+        <header class="community-page-heading">
+          <div><p class="kicker">VIDA NO BAIRRO</p><h1>Agenda comunitária</h1><p>Feiras, música, cultura, esporte e encontros no Deltaville.</p></div>
+          <span class="community-event-count" id="eventsCount">0</span>
+        </header>
+        <div class="community-event-filters chips" id="eventCategoryFilters" role="group" aria-label="Filtrar eventos">
+          <button type="button" class="selected" data-event-filter="all" aria-pressed="true">Todos</button>
+          <button type="button" data-event-filter="market" aria-pressed="false">Feiras</button>
+          <button type="button" data-event-filter="music" aria-pressed="false">Música</button>
+          <button type="button" data-event-filter="culture" aria-pressed="false">Cultura</button>
+          <button type="button" data-event-filter="sports" aria-pressed="false">Esporte</button>
+          <button type="button" data-event-filter="community" aria-pressed="false">Comunidade</button>
+          <button type="button" data-event-filter="other" aria-pressed="false">Outros</button>
+        </div>
+        <div id="eventsList" class="community-events-list" aria-live="polite">
+          <div class="community-events-empty"><b>Carregando agenda</b><span>Buscando atividades confirmadas para o bairro.</span></div>
+        </div>
+        <p class="community-events-footnote">Os eventos são publicados pela administração do Monitora. Confirme detalhes e possíveis alterações com a organização responsável.</p>
       </section>
 
       <section class="page" data-page="map">
@@ -915,6 +947,31 @@
             <div class="admin-card-head"><div><small>HISTÓRICO</small><h2>Alertas publicados</h2></div><span id="adminAlertsBadge">0</span></div>
             <div class="admin-list" id="adminAlertsList"><p class="muted">Carregando alertas…</p></div>
           </section>
+          <section class="admin-card admin-community-events-card">
+            <div class="admin-card-head"><div><small>VIDA NO BAIRRO</small><h2>Publicar evento</h2></div></div>
+            <form id="adminEventForm" class="admin-event-form">
+              <label>Nome do evento<input id="adminEventTitle" maxlength="120" required placeholder="Ex.: Feira de produtores do Deltaville"></label>
+              <div class="grid2">
+                <label>Categoria<select id="adminEventCategory" required><option value="market">Feira</option><option value="music">Música</option><option value="culture">Cultura</option><option value="sports">Esporte</option><option value="community">Comunidade</option><option value="other">Outros</option></select></label>
+                <label>Local<input id="adminEventVenue" maxlength="160" required placeholder="Local ou ponto de encontro"></label>
+              </div>
+              <label>Descrição<textarea id="adminEventDescription" maxlength="1600" rows="3" required placeholder="Explique a atividade, público e informações úteis."></textarea></label>
+              <div class="grid2">
+                <label>Início<input id="adminEventStarts" type="datetime-local" required></label>
+                <label>Encerramento<input id="adminEventEnds" type="datetime-local"></label>
+              </div>
+              <div class="grid2">
+                <label>Organização<input id="adminEventOrganizer" maxlength="120" placeholder="Opcional"></label>
+                <label>Link de informações<input id="adminEventContact" type="url" placeholder="https://..."></label>
+              </div>
+              <label>Visibilidade<select id="adminEventStatus"><option value="published">Publicar agora</option><option value="draft">Salvar como rascunho</option></select></label>
+              <button class="primary wide" type="submit">Salvar evento</button>
+            </form>
+          </section>
+          <section class="admin-card admin-community-events-list-card">
+            <div class="admin-card-head"><div><small>AGENDA</small><h2>Gerenciar eventos</h2></div><span id="adminEventsBadge">0</span></div>
+            <div class="admin-list" id="adminEventsList"><p class="muted">Carregando eventos…</p></div>
+          </section>
         </div>
       </section>
     </main>
@@ -940,6 +997,8 @@
         </span>
         <b>Mapa</b>
       </button>
+
+      <button data-nav="events" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h7"/></svg></span><b>Eventos</b></button>
 
       <button id="navReport" class="report" aria-label="Registrar ocorrência">
         <span class="report-icon">
@@ -1313,7 +1372,7 @@
   <script src="weather.js?v=769"></script>
   <script src="push.js?v=702"></script>
   <script src="road-network.js?v=756"></script>
-  <script src="app.js?v=769"></script>
+  <script src="app.js?v=770"></script>
   <script src="v6-ui.js?v=707"></script>
   <script src="v8-ux.js?v=704"></script>
 </body>
