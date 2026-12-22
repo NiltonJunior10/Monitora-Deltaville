@@ -1001,7 +1001,7 @@
       <form id="loginForm" class="form access-panel" data-access-panel="login">
         <label>Condomínio<select id="loginCondominium" required><option value="">Selecione</option></select></label>
         <label>Número da casa ou lote
-          <input id="loginHouseLot" class="numeric-field" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" placeholder="Digite o número" required>
+          <input id="loginHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
         </label>
         <label>PIN de 6 dígitos
           <div class="secure-input-wrap">
@@ -1024,7 +1024,7 @@
         </div>
         <label>Condomínio<select id="registerCondominium" required><option value="">Selecione</option></select></label>
         <label>Número da casa ou lote
-          <input id="registerHouseLot" class="numeric-field" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" placeholder="Digite o número" required>
+          <input id="registerHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
         </label>
         <label>Crie um PIN de 6 dígitos
           <div class="secure-input-wrap">
@@ -1060,7 +1060,7 @@
         </div>
         <label>Condomínio<select id="legacyCondominium" required><option value="">Selecione</option></select></label>
         <label>Número da casa ou lote
-          <input id="legacyHouseLot" class="numeric-field" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" placeholder="Digite o número" required>
+          <input id="legacyHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
         </label>
         <label>Novo PIN de 6 dígitos
           <div class="secure-input-wrap">
@@ -1287,7 +1287,7 @@
         <div class="grid2"><label>Nome<input id="editFirstName" required maxlength="60"></label><label>Sobrenome<input id="editLastName" required maxlength="80"></label></div>
         <label>Condomínio<select id="editCondominium" required></select></label>
         <label>Casa ou lote
-          <input id="editHouseLot" class="numeric-field" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" placeholder="Digite o número" required>
+          <input id="editHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
         </label>
         <p class="error" id="editProfileError"></p>
         <button class="primary wide" type="submit">Salvar alterações</button>
@@ -1308,8 +1308,8 @@
   <script src="https://unpkg.com/@supabase/supabase-js@2.113.0"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="stability-core.js?v=702"></script>
-  <script src="auth.js?v=747"></script>
-  <script src="river.js?v=744"></script>
+  <script src="auth.js?v=748"></script>
+  <script src="river.js?v=745"></script>
   <script src="weather.js?v=769"></script>
   <script src="push.js?v=702"></script>
   <script src="road-network.js?v=756"></script>
