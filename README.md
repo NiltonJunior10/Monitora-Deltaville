@@ -70,4 +70,4 @@ Se a chave não estiver configurada ou o Google estiver temporariamente indispon
 
 ## Agenda comunitária — v7.1.0
 
-A agenda do bairro permite à administração publicar eventos de feiras, música, cultura, esporte e atividades comunitárias. Moradores autenticados consultam eventos publicados, filtram por categoria e recebem atualização em tempo real. O banco usa RLS: leitura restrita a moradores autenticados e publicação/moderação exclusiva de administradores. A tabela `community_events` integra a publicação `supabase_realtime`.
+A agenda do bairro permite à administração publicar eventos de feiras, música, cultura, esporte e atividades comunitárias. Moradores autenticados consultam eventos publicados, filtram por categoria, compartilham a programação e recebem atualização em tempo real. O banco usa RLS: leitura restrita a moradores autenticados e publicação/moderação exclusiva de administradores. A tabela `community_events` integra a publicação `supabase_realtime`.
