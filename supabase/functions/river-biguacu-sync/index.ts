@@ -52,6 +52,9 @@ Deno.serve(async (req: Request) => {
     if (sourceError) throw sourceError;
     if (!source) return json({ error: "SOURCE_NOT_FOUND" }, 404);
     if (!source.enabled || !source.ingestion_enabled) return json({ ok: false, skipped: "SOURCE_DISABLED" }, 409);
+    const sourceUrl = source.endpoint_url || SOURCE_URL;
+    const stationCode = source.station_code || STATION_CODE;
+    const stationName = source.station_name || STATION_NAME;
 
     const { data: run, error: runError } = await admin.from("river_sync_runs").insert({
       source_id: source.id,
