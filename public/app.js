@@ -899,7 +899,7 @@ async function loadData(keys=["occurrences","recentResolved","alerts","community
     ['occurrences',()=>db.from("occurrences").select("*, monitored_locations(name,category)").eq("status","active").gt("expires_at",now).order("created_at",{ascending:false})],
     ['recentResolved',()=>db.from("occurrences").select("*, monitored_locations(name,category)").eq("status","resolved").order("resolved_at",{ascending:false}).limit(8)],
     ['alerts',()=>db.from("alerts").select("*, monitored_locations(name,category)").eq("active",true).or("starts_at.is.null,starts_at.lte."+now).or("ends_at.is.null,ends_at.gt."+now).order("created_at",{ascending:false})],
-    ['communityEvents',()=>db.from("community_events").select("id,title,description,category,venue,starts_at,ends_at,organizer,contact_url,status,created_at,updated_at").eq("status","published").order("starts_at",{ascending:true}).limit(40)]
+    ['communityEvents',()=>db.from("community_events").select("id,title,description,category,venue,starts_at,ends_at,organizer,contact_url,status,created_at,updated_at").eq("status","published").or("starts_at.gte."+now+",ends_at.gte."+now+",and(ends_at.is.null,starts_at.gte."+new Date(Date.now()-6*60*60*1000).toISOString()+")").order("starts_at",{ascending:true}).limit(40)]
   ].filter(([key])=>keys.includes(key));
   const results=await Promise.allSettled(jobs.map(async([key,query])=>{
     const {data,error}=await query();
