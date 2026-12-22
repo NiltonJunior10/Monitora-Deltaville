@@ -680,7 +680,7 @@ function renderCommunityEvents(){
   if(list)list.innerHTML=filtered.length?filtered.map(item=>eventCardMarkup(item)).join(""):'<div class="community-events-empty"><b>Nenhum evento nesta categoria</b><span>Quando houver uma atividade confirmada, ela aparecerá aqui.</span></div>';
   const preview=$("#homeEventsList");
   if(preview)preview.innerHTML=events.length?events.slice(0,2).map(item=>eventCardMarkup(item,true)).join(""):'<div class="community-events-empty compact-empty"><b>A agenda está aberta para novidades</b><span>Novas feiras, atividades e encontros aparecerão aqui.</span></div>';
-$("#eventCategoryFilters [data-event-filter]").forEach(button=>{
+document.querySelectorAll("#eventCategoryFilters [data-event-filter]").forEach(button=>{
     const active=button.dataset.eventFilter===selected;
     button.classList.toggle("selected",active);
     button.setAttribute("aria-pressed",String(active));
