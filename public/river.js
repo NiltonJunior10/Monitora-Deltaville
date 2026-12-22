@@ -442,10 +442,11 @@ function renderDesktopRiverSummary(d,status,latest){
   const updated=$("#desktopRiverUpdated");
   if(!value||!deltaEl||!statusEl||!updated)return;
 
-  statusEl.className="desktop-river-status updated";
+  const sourceDegraded=d?.connection_state!=="ok";
+  statusEl.className=`desktop-river-status ${latest?.stale||sourceDegraded?"stale":"updated"}`;
   statusEl.textContent=latest
-    ?`Última atualização: ${formatRiverTime(latest.measured_at)}`
-    :"Última atualização: —";
+    ?`${latest.stale||sourceDegraded?"DADO DESATUALIZADO • ":"Última atualização: "}${formatRiverTime(latest.measured_at)}`
+    :"Sem leitura recente disponível";
 
   const scaleMarker=$("#desktopRiverScaleMarker");
   if(!latest){
@@ -484,9 +485,10 @@ function renderRiverStatus(){
   const connection=d?.connection_state||"source_not_configured";
   const latest=d?.latest||null;
   const status=d?.status||"unknown";
-  badge.className=`river-status-badge ${status}`;
-  badge.textContent=riverStatusLabel(status);
-  renderDesktopRiverSummary(d,status,latest);
+  const dataUnavailable=!latest || Boolean(latest.stale) || ["unavailable","degraded","no_data","source_not_configured"].includes(connection);
+  badge.className=`river-status-badge ${dataUnavailable?"unknown":status}`;
+  badge.textContent=latest?.stale?"DADO DESATUALIZADO":(["unavailable","degraded"].includes(connection)?"FONTE INDISPONÍVEL":!latest?"SEM MEDIÇÃO":riverStatusLabel(status));
+  renderDesktopRiverSummary(d,dataUnavailable?"unknown":status,latest);
 
   if(latest){
     value.textContent=`${Number(latest.level_m).toFixed(2).replace(".",",")} m`;
@@ -507,7 +509,9 @@ function renderRiverStatus(){
     updated.textContent=latest.stale
       ?`Dado desatualizado • ${formatRiverTime(latest.measured_at)}`
       :`${formatRiverTime(latest.measured_at)} • consulta a cada ${d?.source?.polling_minutes||15} min`;
-    fresh.textContent=connection==="unavailable"?"Sem conexão com a fonte • exibindo última medição salva":riverFreshnessText(latest);
+    fresh.textContent=dataUnavailable
+      ?`Monitoramento sem atualização confiável • ${riverFreshnessText(latest)}`
+      :riverFreshnessText(latest);
     renderRiverChart(d?.series||[]);
   }else{
     value.textContent="—";
