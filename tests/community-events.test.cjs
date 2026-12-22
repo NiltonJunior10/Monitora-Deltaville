@@ -20,6 +20,7 @@ function helpers(){
     dataset:{eventFilter:value},classList:{toggle(name,on){this[name]=on;}},setAttribute(name,val){this[name]=val;}
   }));
   const context={state,Date,Intl,console,esc:value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch])),$:selector=>selector==='#eventCategoryFilters [data-event-filter]'?filters:(nodes[selector]||null)};
+  context[String.fromCharCode(36,36)]=()=>filters;
   vm.runInNewContext(app.slice(start,end)+'\nthis.api={eventCardMarkup,renderCommunityEvents,COMMUNITY_EVENT_META};',context);
   return {api:context.api,state,nodes,filters};
 }
