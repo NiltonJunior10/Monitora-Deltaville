@@ -655,7 +655,18 @@ function eventCardMarkup(item,compact=false){
   const link=item.contact_url&&/^https:\/\//i.test(item.contact_url)?'<a class="community-event-link" href="'+esc(item.contact_url)+'" target="_blank" rel="noopener noreferrer">Mais informações ↗</a>':"";
   const day=new Intl.DateTimeFormat("pt-BR",{day:"2-digit"}).format(new Date(item.starts_at));
   const month=new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(new Date(item.starts_at)).replace(".","");
-  return '<article class="community-event-card'+(compact?' compact':'')+'"><div class="community-event-date"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="community-event-content"><div class="community-event-meta"><span>'+meta.icon+' '+esc(meta.label)+'</span><time>'+esc(date)+'</time></div><h3>'+esc(item.title)+'</h3>'+(compact?"":'<p>'+esc(item.description||"")+'</p>')+'<small>'+esc(item.venue)+(item.organizer?' • '+esc(item.organizer):'')+'</small>'+link+'</div></article>';
+  const share=compact?"":'<button type="button" class="community-event-share" data-share-event="'+esc(item.id)+'" aria-label="Compartilhar evento '+esc(item.title)+'">Compartilhar</button>';
+  return '<article class="community-event-card'+(compact?' compact':'')+'"><div class="community-event-date"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="community-event-content"><div class="community-event-meta"><span>'+meta.icon+' '+esc(meta.label)+'</span><time>'+esc(date)+'</time></div><h3>'+esc(item.title)+'</h3>'+(compact?"":'<p>'+esc(item.description||"")+'</p>')+'<small>'+esc(item.venue)+(item.organizer?' • '+esc(item.organizer):'')+'</small>'+link+share+'</div></article>';
+}
+async function shareCommunityEvent(id){
+  const item=(state.communityEvents||[]).find(event=>event.id===id);
+  if(!item)return;
+  const message=[item.title,eventDateLabel(item.starts_at),item.venue,item.description].filter(Boolean).join("\n");
+  try{
+    if(navigator.share)await navigator.share({title:item.title,text:message});
+    else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message);toast("Informações do evento copiadas.");}
+    else{window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");}
+  }catch(error){if(error?.name!=="AbortError"){console.warn("Compartilhamento indisponível:",error);toast("Não foi possível compartilhar o evento.");}}
 }
 function renderCommunityEvents(){
   const now=Date.now();
@@ -4073,6 +4084,7 @@ $("#adminAlertForm")?.addEventListener("submit",publishAdminAlert);
 $("#adminEventForm")?.addEventListener("submit",publishAdminEvent);
 $("#adminEventsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-event-status]");if(button)adminSetEventStatus(button.dataset.eventId,button.dataset.eventStatus);});
 $("#eventCategoryFilters")?.addEventListener("click",event=>{const button=event.target.closest("[data-event-filter]");if(!button)return;state.eventFilter=button.dataset.eventFilter;renderCommunityEvents();});
+$("#eventsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-share-event]");if(button)shareCommunityEvent(button.dataset.shareEvent);});
 $("#adminOccurrencesList")?.addEventListener("click",event=>{
   const resolveBtn=event.target.closest("[data-admin-resolve]");
   const deleteBtn=event.target.closest("[data-admin-delete]");
