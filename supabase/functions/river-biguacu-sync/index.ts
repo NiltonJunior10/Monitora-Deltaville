@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { data: source, error: sourceError } = await admin
       .from("river_sources")
-      .select("id,enabled,ingestion_enabled")
+      .select("id,enabled,ingestion_enabled,endpoint_url,response_format,station_code,station_name")
       .eq("slug", SOURCE_SLUG)
       .maybeSingle();
     if (sourceError) throw sourceError;
@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
     const timeout = setTimeout(() => controller.abort(), 20000);
     let response: Response;
     try {
-      response = await fetch(SOURCE_URL, {
+      response = await fetch(sourceUrl, {
         method: "GET",
         headers: {
           "Accept": "application/json, text/javascript, */*; q=0.01",
@@ -103,9 +103,9 @@ Deno.serve(async (req: Request) => {
         if (levelCm === null || levelCm < -1000 || levelCm >= 10000) { invalid++; continue; }
         parsed.push({
           source_id: source.id,
-          station_identifier: STATION_CODE,
-          station_name: STATION_NAME,
-          station_code: STATION_CODE,
+          station_identifier: stationCode,
+          station_name: stationName,
+          station_code: stationCode,
           level_m: levelCm / 100,
           precipitation_mm: precipitationMm,
           measured_at: measuredAt,
@@ -156,7 +156,7 @@ Deno.serve(async (req: Request) => {
         measurements_inserted: fresh.length + corrected.length,
         error_code: null, error_message: null,
         meta: {
-          station_code: STATION_CODE, station_name: STATION_NAME, endpoint: SOURCE_URL,
+          station_code: stationCode, station_name: stationName, endpoint: sourceUrl,
           rows_valid: parsed.length, rows_new: fresh.length, rows_corrected: corrected.length,
           rows_duplicate: duplicates, rows_invalid: invalid, latest_measured_at: latest.measured_at
         }
@@ -165,7 +165,7 @@ Deno.serve(async (req: Request) => {
     }
 
     return json({
-      ok: true, source: "Epagri/Ciram", station: { code: STATION_CODE, name: STATION_NAME },
+      ok: true, source: "Epagri/Ciram", station: { code: stationCode, name: stationName },
       rows_received: payload.rows.length, rows_valid: parsed.length,
       rows_inserted: fresh.length, rows_corrected: corrected.length,
       rows_duplicate: duplicates, rows_invalid: invalid,
