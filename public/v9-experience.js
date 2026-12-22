@@ -23,7 +23,7 @@
  function updateRiverSource(){
   const node=ensureRiverSource();if(!node)return;
   const out=$("#v9RiverSourceStatus");if(!out)return;
-  const d=window.state?.riverStatus||null,latest=d?.latest||null;
+  const d=(typeof state!=="undefined"?state.riverStatus:null)||null,latest=d?.latest||null;
   const connection=d?.connection_state||"unknown";
   if(latest&&!latest.stale&&!["source_not_configured","degraded","unavailable","no_data"].includes(connection)){
    const date=new Date(latest.measured_at);
