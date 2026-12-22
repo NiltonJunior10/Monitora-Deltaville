@@ -77,9 +77,11 @@ Deno.serve(async (req) => {
     const body=await req.json();
     const action=String(body.action||"");
     const condominiumId=String(body.condominium_id||"");
-    const house=String(body.house_or_lot||"").trim();
+    const rawHouse=String(body.house_or_lot||"").normalize("NFKC").trim().replace(/\s+/g," ").slice(0,80);
+    const house=/^\d+$/.test(rawHouse)?rawHouse.replace(/^0+(?=\d)/,""):rawHouse;
     const pin=String(body.pin||"");
     if(!condominiumId||!house)return json({error:"MISSING_FIELDS"},400);
+    if(house.length>40||!/[A-Za-z0-9À-ÿ]/.test(house))return json({error:"HOUSE_INVALID"},400);
     if(!validPin(pin))return json({error:"PIN_INVALID"},400);
     if(action!=="login"&&weakPin(pin))return json({error:"PIN_WEAK"},400);
 
