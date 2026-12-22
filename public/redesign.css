@@ -153,3 +153,5 @@ html[data-theme="dark"] .admin-event-status.draft{background:#46391F;color:#FFD4
   .bottom-nav b{font-size:7px!important}
   .bottom-nav .report .report-icon{width:42px!important;height:42px!important}
 }
+
+.profile-unit-help{font-size:11px!important;line-height:1.5!important;padding:10px 12px!important;border-radius:12px!important;background:var(--md-surface-soft)!important;border:1px solid var(--md-line)!important}
