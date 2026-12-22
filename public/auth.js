@@ -64,6 +64,7 @@ function accessErrorMessage(code){
     NAME_INVALID:"Informe nome e sobrenome corretamente.",
     MISSING_FIELDS:"Preencha todos os campos.",
     CONDOMINIUM_INVALID:"Selecione um condomínio válido.",
+    HOUSE_INVALID:"Informe uma identificação de casa, lote ou unidade válida (até 40 caracteres).",
     ACCOUNT_SETUP_FAILED:"Não foi possível finalizar o acesso. Tente novamente.",
     CREATE_USER_FAILED:"Não foi possível criar o acesso agora."
   };
