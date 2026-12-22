@@ -1,3 +1,14 @@
+## v7.1.0 — 2026-12-22
+
+- Reformulação visual transversal com nova camada de design responsiva, hierarquia tipográfica, superfícies consistentes, estados de foco e tema claro/escuro.
+- Nova agenda comunitária com categorias para feiras, música, cultura, esporte, comunidade e outros eventos.
+- Administração de eventos com publicação, rascunho, cancelamento e reativação.
+- Segurança de eventos por RLS, leitura apenas por moradores autenticados e escrita exclusiva de administradores.
+- Eventos sincronizados em tempo real e destacados na página inicial.
+- Correção do perfil para impedir alteração isolada de condomínio/unidade sem atualizar a credencial de acesso.
+- Validação de identificadores de unidade no servidor, com suporte a códigos alfanuméricos e limite de 40 caracteres.
+- Invalidação do cache do PWA para disponibilizar os novos recursos.
+
 # v7.0.57 — Limpeza do CSS do rodapé (bottom-nav)
 
 - Remove regras duplicadas/mortas de `.bottom-nav`, `.nav-icon` e `.report-icon` que existiam simultaneamente em `styles.css`, `stability.css`, `apple-ui.css`, `v6.css` e `v8.css`, cada uma competindo com `!important`.
