@@ -639,6 +639,95 @@ async function loadAdminAccess(){
   return state.isAdmin;
 }
 
+const COMMUNITY_EVENT_META={
+  market:{label:"Feira",icon:"▦"},music:{label:"Música",icon:"♫"},
+  culture:{label:"Cultura",icon:"✦"},sports:{label:"Esporte",icon:"◉"},
+  community:{label:"Comunidade",icon:"⌂"},other:{label:"Outros",icon:"•"}
+};
+function eventDateLabel(value){
+  const date=new Date(value);
+  if(!Number.isFinite(date.getTime()))return "Data a confirmar";
+  return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(date);
+}
+function eventCardMarkup(item,compact=false){
+  const meta=COMMUNITY_EVENT_META[item.category]||COMMUNITY_EVENT_META.other;
+  const date=eventDateLabel(item.starts_at);
+  const link=item.contact_url&&/^https:\/\//i.test(item.contact_url)?'<a class="community-event-link" href="'+esc(item.contact_url)+'" target="_blank" rel="noopener noreferrer">Mais informações ↗</a>':"";
+  const day=new Intl.DateTimeFormat("pt-BR",{day:"2-digit"}).format(new Date(item.starts_at));
+  const month=new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(new Date(item.starts_at)).replace(".","");
+  return '<article class="community-event-card'+(compact?' compact':'')+'"><div class="community-event-date"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="community-event-content"><div class="community-event-meta"><span>'+meta.icon+' '+esc(meta.label)+'</span><time>'+esc(date)+'</time></div><h3>'+esc(item.title)+'</h3>'+(compact?"":'<p>'+esc(item.description||"")+'</p>')+'<small>'+esc(item.venue)+(item.organizer?' • '+esc(item.organizer):'')+'</small>'+link+'</div></article>';
+}
+function renderCommunityEvents(){
+  const now=Date.now();
+  const events=(state.communityEvents||[]).filter(item=>{
+    const end=item.ends_at?Date.parse(item.ends_at):Date.parse(item.starts_at)+6*60*60*1000;
+    return Number.isFinite(end)&&end>=now;
+  }).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
+  const selected=state.eventFilter||"all";
+  const filtered=selected==="all"?events:events.filter(item=>item.category===selected);
+  const list=$("#eventsList");
+  if(list)list.innerHTML=filtered.length?filtered.map(item=>eventCardMarkup(item)).join(""):'<div class="community-events-empty"><b>Nenhum evento nesta categoria</b><span>Quando houver uma atividade confirmada, ela aparecerá aqui.</span></div>';
+  const preview=$("#homeEventsList");
+  if(preview)preview.innerHTML=events.length?events.slice(0,2).map(item=>eventCardMarkup(item,true)).join(""):'<div class="community-events-empty compact-empty"><b>A agenda está aberta para novidades</b><span>Novas feiras, atividades e encontros aparecerão aqui.</span></div>';
+  $("#eventCategoryFilters [data-event-filter]").forEach(button=>{
+    const active=button.dataset.eventFilter===selected;
+    button.classList.toggle("selected",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  const count=$("#eventsCount");if(count)count.textContent=String(filtered.length);
+}
+function renderAdminEvents(){
+  const host=$("#adminEventsList");if(!host)return;
+  const items=state.adminEvents||[];
+  host.innerHTML=items.length?items.map(item=>{
+    const meta=COMMUNITY_EVENT_META[item.category]||COMMUNITY_EVENT_META.other;
+    const next=item.status==="published"?"cancelled":"published";
+    const action=item.status==="published"?"Cancelar evento":item.status==="cancelled"?"Reativar evento":"Publicar evento";
+    const label=item.status==="published"?"Publicado":item.status==="cancelled"?"Cancelado":item.status==="completed"?"Encerrado":"Rascunho";
+    return '<article class="admin-event-row"><div><b>'+esc(item.title)+'</b><small>'+esc(meta.label)+' • '+esc(eventDateLabel(item.starts_at))+' • '+esc(item.venue)+'</small></div><span class="admin-event-status '+esc(item.status)+'">'+label+'</span><button type="button" class="secondary small-btn" data-event-id="'+item.id+'" data-event-status="'+next+'">'+action+'</button></article>';
+  }).join(""):'<p class="muted">Nenhum evento cadastrado.</p>';
+}
+async function publishAdminEvent(event){
+  event.preventDefault();
+  if(!state.isAdmin)return;
+  const form=$("#adminEventForm");
+  const title=$("#adminEventTitle").value.trim();
+  const description=$("#adminEventDescription").value.trim();
+  const category=$("#adminEventCategory").value;
+  const venue=$("#adminEventVenue").value.trim();
+  const startsValue=$("#adminEventStarts").value;
+  const endsValue=$("#adminEventEnds").value;
+  const organizer=$("#adminEventOrganizer").value.trim();
+  const contactValue=$("#adminEventContact").value.trim();
+  const status=$("#adminEventStatus").value;
+  const startsAt=new Date(startsValue),endsAt=endsValue?new Date(endsValue):null;
+  if(!title||description.length<10||!category||!venue||!startsValue||!Number.isFinite(startsAt.getTime())){toast("Preencha os dados obrigatórios do evento.");return;}
+  if(endsAt&&(!Number.isFinite(endsAt.getTime())||endsAt<=startsAt)){toast("O encerramento deve ser posterior ao início.");return;}
+  if(contactValue&&!/^https:\/\//i.test(contactValue)){toast("O link deve começar com https://.");return;}
+  const submit=event.submitter||form.querySelector('button[type="submit"]');
+  if(submit)submit.disabled=true;
+  try{
+    const payload={title,description,category,venue,starts_at:startsAt.toISOString(),ends_at:endsAt?endsAt.toISOString():null,organizer:organizer||null,contact_url:contactValue||null,status,created_by:state.user.id};
+    const {error}=await db.from("community_events").insert(payload);
+    if(error)throw error;
+    form.reset();
+    toast(status==="published"?"Evento publicado na agenda.":"Rascunho salvo.");
+    await Promise.all([loadAdminData(),loadDataSafe(["communityEvents"])]);
+    renderCommunityEvents();
+  }catch(error){
+    console.error("Falha ao salvar evento:",error);
+    toast("Não foi possível salvar o evento.");
+  }finally{if(submit)submit.disabled=false;}
+}
+async function adminSetEventStatus(id,status){
+  if(!state.isAdmin||!id||!["published","cancelled"].includes(status))return;
+  const {error}=await db.from("community_events").update({status}).eq("id",id);
+  if(error){console.error(error);toast("Não foi possível atualizar o evento.");return;}
+  toast(status==="published"?"Evento publicado.":"Evento cancelado.");
+  await Promise.all([loadAdminData(),loadDataSafe(["communityEvents"])]);
+  renderCommunityEvents();
+}
+
 async function loadAdminData(){
   if(!state.isAdmin)return;
   const refresh=$("#adminRefreshBtn");
