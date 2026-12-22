@@ -287,3 +287,13 @@ As bibliotecas externas permanecem em URLs versionadas porque o ambiente recusou
 - Painel de fonte oficial do Rio Biguaçu com atualização do backend e links diretos EPAGRI/CIRAM e Defesa Civil.
 - Identificação explícita de medições antigas/ausentes; não apresenta leitura histórica como atual.
 - Função de sincronização atualizada com cabeçalhos de requisição AJAX do portal EPAGRI/CIRAM; ingestão permanece desabilitada até validação de resposta válida.
+
+
+## v10.0.0 — 2026-12-22
+
+- Reformulação visual completa da experiência: central cívica de monitoramento, identidade azul profundo e ciano, hierarquia de risco e cartões padronizados.
+- Reorganização de navegação desktop/mobile, painéis de clima e rio, mapa, relatórios, eventos, perfil e administração.
+- Ajustes de responsividade para telas pequenas, médias e desktop.
+- Melhorias de foco visível, `aria-current`, atalho para pular ao conteúdo e respeito a `prefers-reduced-motion`.
+- Atualização do cache PWA e inclusão de testes de regressão v10.
+- Preservação dos IDs e fluxos de negócio existentes para reduzir riscos de regressão.
