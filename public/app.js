@@ -733,17 +733,20 @@ async function loadAdminData(){
   const refresh=$("#adminRefreshBtn");
   if(refresh)refresh.disabled=true;
   try{
-    const [usersRes,occRes,alertsRes]=await Promise.all([
+    const [usersRes,occRes,alertsRes,eventsRes]=await Promise.all([
       db.from("profiles").select("user_id,first_name,last_name,house_or_lot,created_at,condominiums(name)").order("created_at",{ascending:false}),
       db.from("occurrences").select("id,reporter_id,occurrence_type,severity,status,created_at,expires_at,resolved_at,reporter_first_name,reporter_last_name,reporter_condominium,custom_location,monitored_locations(name,category)").order("created_at",{ascending:false}).limit(40),
-      db.from("alerts").select("id,title,message,severity,source_type,active,created_at,starts_at,ends_at").order("created_at",{ascending:false}).limit(30)
+      db.from("alerts").select("id,title,message,severity,source_type,active,created_at,starts_at,ends_at").order("created_at",{ascending:false}).limit(30),
+      db.from("community_events").select("*").order("starts_at",{ascending:false}).limit(40)
     ]);
     if(usersRes.error)throw usersRes.error;
     if(occRes.error)throw occRes.error;
     if(alertsRes.error)throw alertsRes.error;
+    if(eventsRes.error)throw eventsRes.error;
     state.adminUsers=usersRes.data||[];
     state.adminOccurrences=occRes.data||[];
     state.adminAlerts=alertsRes.data||[];
+    state.adminEvents=eventsRes.data||[];
     renderAdmin();
   }catch(error){
     console.error("Falha ao carregar administração:",error);
@@ -785,6 +788,7 @@ function renderAdmin(){
 
   const alertsHost=$("#adminAlertsList");
   if(alertsHost)alertsHost.innerHTML=alerts.length?alerts.map(a=>`<article class="admin-alert-row"><span class="admin-severity-dot ${esc(a.severity||"attention")}"></span><div><b>${esc(a.title)}</b><small>${esc(a.message)} • ${age(a.created_at)}</small></div><em>${a.active!==false?"Ativo":"Encerrado"}</em></article>`).join(""):'<p class="muted">Nenhum alerta publicado.</p>';
+  renderAdminEvents();
 }
 
 async function publishAdminAlert(event){
@@ -3944,6 +3948,10 @@ function subscribeRealtime(){
     .on("postgres_changes",{event:"*",schema:"public",table:"alerts"},payload=>{
       scheduleRealtimeRefresh(["alerts"]);
       if(payload.eventType==="INSERT")notifyLocal("Novo alerta no Monitora Deltaville",payload.new?.title||"Há um novo alerta ativo.");
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"community_events"},payload=>{
+      scheduleRealtimeRefresh(["communityEvents"]);
+      if(payload.eventType==="INSERT"&&payload.new?.status==="published")notifyLocal("Novo evento no Deltaville",payload.new?.title||"Confira a agenda comunitária.");
     }).subscribe();
 }
 window.addEventListener("offline",()=>{renderConnection();if(state.initialized)renderStatus();});
@@ -4065,6 +4073,9 @@ $("#legacyAccessBtn").addEventListener("click",()=>switchAccessMode("legacy"));
 $("#adminEntryBtn")?.addEventListener("click",()=>navigate("admin"));
 $("#adminRefreshBtn")?.addEventListener("click",loadAdminData);
 $("#adminAlertForm")?.addEventListener("submit",publishAdminAlert);
+$("#adminEventForm")?.addEventListener("submit",publishAdminEvent);
+$("#adminEventsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-event-status]");if(button)adminSetEventStatus(button.dataset.eventId,button.dataset.eventStatus);});
+$("#eventCategoryFilters")?.addEventListener("click",event=>{const button=event.target.closest("[data-event-filter]");if(!button)return;state.eventFilter=button.dataset.eventFilter;renderCommunityEvents();});
 $("#adminOccurrencesList")?.addEventListener("click",event=>{
   const resolveBtn=event.target.closest("[data-admin-resolve]");
   const deleteBtn=event.target.closest("[data-admin-delete]");
