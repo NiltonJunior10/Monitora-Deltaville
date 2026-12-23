@@ -1,5 +1,5 @@
 -- Community confirmation for active occurrences (v10.8.0). Review before applying.
--- No SECURITY DEFINER RPC is exposed through the public schema.
+-- Client-facing access is controlled only by table grants and RLS.
 begin;
 create table if not exists public.occurrence_confirmations (
  id uuid primary key default gen_random_uuid(),
