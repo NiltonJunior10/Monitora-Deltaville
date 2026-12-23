@@ -4629,3 +4629,19 @@ button,[role="button"],a,.nav-item,.v7-summary-card{
 .community-confirmation{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
 .community-confirmation button{min-height:38px;padding:8px 12px;border:1px solid var(--m10-line,#dfe7f0);border-radius:10px;background:var(--m10-paper,#fff);color:var(--m10-blue,#126ac4);font-size:12px;font-weight:750}
 .community-confirmation button:disabled{opacity:.65;cursor:default}.community-confirmation small{color:var(--m10-muted,#68788e);font-size:11px}
+
+/* Estações oficiais da Defesa Civil — valores e unidades conforme a fonte. */
+.defesacivil-stations{margin-top:14px;padding-top:14px;border-top:1px solid var(--river-line,#dce6ef)}
+.defesacivil-stations-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.defesacivil-stations-head b{font-size:13px;color:var(--river-text,#18324f)}
+.defesacivil-stations-head small,.defesacivil-empty{font-size:11px;color:var(--river-muted,#687d91)}
+.defesacivil-station{padding:12px;margin:8px 0;border:1px solid var(--river-line,#dce6ef);border-radius:13px;background:var(--river-surface,#f8fbfe)}
+.defesacivil-station-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.defesacivil-station-title b{font-size:13px;color:var(--river-text,#18324f)}
+.defesacivil-station-title span,.defesacivil-station>small{font-size:10px;color:var(--river-muted,#687d91)}
+.defesacivil-station-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}
+.defesacivil-station-metrics>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.defesacivil-station-metrics span{font-size:10px;color:var(--river-muted,#687d91)}
+.defesacivil-station-metrics strong{font-size:11px;line-height:1.35;color:var(--river-text,#18324f);overflow-wrap:anywhere}
+.defesacivil-station-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:10px;color:var(--river-muted,#687d91)}
+@media(max-width:480px){.defesacivil-station-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.defesacivil-stations-head{align-items:flex-start;flex-direction:column}}

@@ -115,7 +115,7 @@ function isMapGestureTarget(target){
 }
 
 const state = {
-  user:null, profile:null, isAdmin:false, occurrenceConfirmations:{}, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], adminReports:[], adminDeletionRequests:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, weatherAlerts:null,
+  user:null, profile:null, isAdmin:false, occurrenceConfirmations:{}, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], adminReports:[], adminDeletionRequests:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, defesacivilStations:[], defesacivilStationsError:null, weatherAlerts:null,
   maps:{}, markers:{home:[],full:[]}, filter:"all", alertFilter:"all",
   installPrompt:null, initialized:false, realtimeChannel:null,
   avenueLayers:{home:[],full:[]}, lakeLayers:{home:[],full:[]}, riverLayers:{home:[],full:[]},

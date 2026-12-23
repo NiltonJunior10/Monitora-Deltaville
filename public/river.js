@@ -488,6 +488,59 @@ function renderRiverStatus(){
     renderRiverChart(d?.series||[]);
   }
 }
+
+function renderDefesaCivilStations(){
+  const host=document.getElementById("defesacivilStations");if(!host)return;
+  const stations=state.defesacivilStations||[];
+  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const metric=value=>{
+    if(value?.value==null)return "Sem medição";
+    const number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2}).format(Number(value.value));
+    return value.unit?number+" "+esc(value.unit):number+" · unidade não informada pela fonte";
+  };
+  if(!stations.length){
+    host.innerHTML=state.defesacivilStationsError
+      ?'<p class="defesacivil-empty">Estações da Defesa Civil indisponíveis. Consulte o mapa oficial.</p>'
+      :'<p class="defesacivil-empty">Consultando estações oficiais…</p>';
+    return;
+  }
+  host.innerHTML='<div class="defesacivil-stations-head"><b>Estações da Defesa Civil</b><small>Grande Florianópolis · Bacia do Rio Biguaçu</small></div>'+
+    stations.map(st=>{
+      const date=st.measured_at?new Date(st.measured_at):null;
+      const age=date&&!Number.isNaN(date.getTime())?Date.now()-date.getTime():Infinity;
+      const stale=age>60*60*1000;
+      const time=date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(date):"Horário não informado";
+      const status=stale?"Medição desatualizada":st.valid===true?"Validação indicada pela fonte":"Validação não informada";
+      return '<article class="defesacivil-station">'+
+        '<div class="defesacivil-station-title"><b>'+esc(st.name)+'</b><span>'+esc(st.code)+'</span></div>'+
+        '<small>'+esc(st.position?.bacia||"Bacia não informada")+' · '+esc(st.position?.regiao||"Região não informada")+'</small>'+
+        '<div class="defesacivil-station-metrics">'+
+          '<div><span>Nível do rio</span><strong>'+metric(st.river_level)+'</strong></div>'+
+          '<div><span>Chuva 1h</span><strong>'+metric(st.rainfall?.h1)+'</strong></div>'+
+          '<div><span>Chuva 3h</span><strong>'+metric(st.rainfall?.h3)+'</strong></div>'+
+          '<div><span>Chuva 6h</span><strong>'+metric(st.rainfall?.h6)+'</strong></div>'+
+          '<div><span>Chuva 24h</span><strong>'+metric(st.rainfall?.h24)+'</strong></div>'+
+          '<div><span>Chuva 7d</span><strong>'+metric(st.rainfall?.h168)+'</strong></div>'+
+        '</div>'+
+        '<div class="defesacivil-station-foot"><span>'+status+'</span><span>Observação: '+time+'</span></div>'+
+      '</article>';
+    }).join("");
+}
+async function loadDefesaCivilStations(){
+  if(!state.user)return;
+  try{
+    const {data,error}=await db.functions.invoke("defesacivil-stations",{method:"GET"});
+    if(error)throw error;
+    state.defesacivilStations=data?.stations||[];
+    state.defesacivilStationsError=null;
+  }catch(error){
+    console.warn("Estações da Defesa Civil:",error);
+    state.defesacivilStationsError=error;
+    if(!Array.isArray(state.defesacivilStations))state.defesacivilStations=[];
+  }
+  renderDefesaCivilStations();
+}
+
 async function loadRiverStatus(){
   if(!state.user)return;
   try{
@@ -499,6 +552,7 @@ async function loadRiverStatus(){
     console.warn("Rio Biguaçu:",e);
     state.riverStatus={...(state.riverStatus||{}),latest:state.riverStatus?.latest||null,status:"unknown",trend:"unknown",series:state.riverStatus?.series||[],connection_state:"unavailable"};
   }
+  await loadDefesaCivilStations();
   renderRiverStatus();
   renderSources();
 }
