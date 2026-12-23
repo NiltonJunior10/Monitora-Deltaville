@@ -42,7 +42,7 @@ if(query&&endpoint){
   const payload=JSON.parse(raw);if(payload.errors)console.log("GRAPHQL_ERRORS",safe(JSON.stringify(payload.errors)));
   const stations=payload.data?.tags_data?.qualle_meteorologia||[];
   const normalize=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-  const targets=stations.filter(st=>/biguacu|antonio carlos/.test(normalize([st.name?.general,st.name?.local,st.name?.prefix,st.codigo].join(" "))));
+  const targets=stations.filter(st=>["DCSC-00057","DCSC-00155"].includes(st.codigo));
   console.log("STATION_COUNT",stations.length,"TARGET_STATION_MATCHES",targets.length);
   const output=targets.length?targets:stations;
   for(const st of output){
