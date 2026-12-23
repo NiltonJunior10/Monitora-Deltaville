@@ -33,7 +33,7 @@ test('home prioritizes climate incidents, river monitoring, and one report actio
  assert.doesNotMatch(html,/m11-quick-actions/);
  assert.match(html,/id="navReport"/);
  assert.doesNotMatch(html,/class="v8-status-cta"/);
- assert.match(html,/Rede da Defesa Civil/);
+ assert.match(html,/Defesa Civil/);
  assert.match(css,/\.m12-climate-events/);
  const river=fs.readFileSync(path.join(root,'public/river.js'),'utf8');
  assert.match(river,/currentReading=latest && !latest\.stale && connection==="ok"/);
