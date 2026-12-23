@@ -1,4 +1,4 @@
-const CACHE="monitora-deltaville-v10-1-prevention";
+const CACHE="monitora-deltaville-v10-2-climate-river";
 const APP_SHELL=[
   "https://unpkg.com/@supabase/supabase-js@2.113.0",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
@@ -15,14 +15,14 @@ const APP_SHELL=[
   "./redesign.css?v=3",
   "./v9-experience.css?v=1",
   "./v9-experience.js?v=1",
-  "./v10-command-center.css?v=2",
+  "./v10-command-center.css?v=3",
   "./v10-command-center.js?v=1",
   "./auth.js?v=749",
-  "./river.js?v=745",
+  "./river.js?v=746",
   "./weather.js?v=769",
   "./push.js?v=702",
   "./road-network.js?v=756",
-  "./app.js?v=778",
+  "./app.js?v=779",
   "./v6-ui.js?v=707",
   "./v8-ux.js?v=704",
   "./stability-core.js?v=702",
