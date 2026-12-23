@@ -3230,8 +3230,8 @@ function renderStatus(){
   const incomplete=!navigator.onLine||state.connectionDegraded||!state.sourceUpdatedAt?.occurrences||!state.sourceUpdatedAt?.alerts;
   const text=incomplete?"Sem dados":(severityLabels[st]||"Normal");
   $("#overallStatus").textContent=text;
-  $("#overallStatus").style.color=st==="normal"?"#10B981":st==="attention"?"#B17D00":st==="alert"?"#D45E18":"#C52F42";
-  $("#overallPill").className=`status-pill ${st}`; $("#overallPill").innerHTML=`<i class="v8-dot"></i>${esc(text)}`;
+  $("#overallStatus").style.color=incomplete?"var(--text-soft)":(st==="normal"?"#10B981":st==="attention"?"#B17D00":st==="alert"?"#D45E18":"#C52F42");
+  $("#overallPill").className=`status-pill ${incomplete?"unknown":st}`; $("#overallPill").innerHTML=`<i class="v8-dot"></i>${esc(text)}`;
   const reasons={normal:"Nenhuma ocorrência comunitária ativa informada. Confira também a previsão e a medição do rio.",attention:"Há registros que pedem atenção.",alert:"Há situação de alerta ativa.",critical:"Há ocorrência crítica ativa."};
   $("#statusReason").textContent=incomplete?"Não foi possível consultar os dados.":reasons[st];
   if($("#desktopOverallStatus")){
@@ -3246,7 +3246,7 @@ function renderStatus(){
     desktopStatusCard.dataset.state=desktopState;
     desktopStatusCard.querySelector("use")?.setAttribute("href","#i-"+(desktopIcons[desktopState]||"shield-check"));
   }
-  if($("#desktopStatusReason"))$("#desktopStatusReason").textContent=incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st];
+  if($("#desktopStatusReason"))$("#desktopStatusReason").textContent=incomplete?"Não foi possível consultar os dados.":reasons[st];
   renderV8Status(st,incomplete,incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st]);
 }
 
