@@ -910,7 +910,15 @@ async function loadData(keys=["occurrences","recentResolved","alerts","community
     return key;
   }));
   state.sourceFailures=state.sourceFailures||{};
-  results.forEach((result,i)=>{state.sourceFailures[jobs[i][0]]=result.status==='rejected';});
+  results.forEach((result,i)=>{
+    const key=jobs[i][0];
+    state.sourceFailures[key]=result.status==='rejected';
+    if(result.status==='rejected'){
+      // A failed request must not leave cached values looking like current data.
+      state[key]=[];
+      if(state.sourceUpdatedAt)delete state.sourceUpdatedAt[key];
+    }
+  });
   state.connectionDegraded=Object.values(state.sourceFailures).some(Boolean);
   for(let i=0;i<results.length;i++)if(results[i].status==='rejected')console.warn('Fonte indisponível:',jobs[i][0]);
   if(results.some((result,i)=>jobs[i][0]==='occurrences'&&result.status==='fulfilled'))await loadOccurrencePhotos().catch(()=>{});
@@ -3203,7 +3211,7 @@ function renderV8Status(st,incomplete,reason){
   root.dataset.state=unknown?"unknown":st;
   root.querySelector("use")?.setAttribute("href","#i-"+(unknown?"info":(icons[st]||"shield-check")));
   const t=$("#v8StatusTitle"),r=$("#v8StatusReason");
-  if(t)t.textContent=unknown?"Dados não confirmados":(titles[st]||"Tudo tranquilo");
+  if(t)t.textContent=unknown?"Sem dados":(titles[st]||"Tudo tranquilo");
   if(r)r.textContent=reason;
   const s=severitySummary();
   const parts=[
@@ -3220,12 +3228,12 @@ function renderStatus(){
   const all=[...state.occurrences,...state.alerts];
   const st=highestSeverity(all);
   const incomplete=!navigator.onLine||state.connectionDegraded||!state.sourceUpdatedAt?.occurrences||!state.sourceUpdatedAt?.alerts;
-  const text=incomplete?(st==="normal"?"Dados não confirmados":`${severityLabels[st]} • último registro`):(severityLabels[st]||"Normal");
+  const text=incomplete?"Sem dados":(severityLabels[st]||"Normal");
   $("#overallStatus").textContent=text;
   $("#overallStatus").style.color=st==="normal"?"#10B981":st==="attention"?"#B17D00":st==="alert"?"#D45E18":"#C52F42";
   $("#overallPill").className=`status-pill ${st}`; $("#overallPill").innerHTML=`<i class="v8-dot"></i>${esc(text)}`;
   const reasons={normal:"Nenhuma ocorrência comunitária ativa informada. Confira também a previsão e a medição do rio.",attention:"Há registros que pedem atenção.",alert:"Há situação de alerta ativa.",critical:"Há ocorrência crítica ativa."};
-  $("#statusReason").textContent=incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st];
+  $("#statusReason").textContent=incomplete?"Não foi possível consultar os dados.":reasons[st];
   if($("#desktopOverallStatus")){
     $("#desktopOverallStatus").textContent=text;
     $("#desktopOverallStatus").className=st;
