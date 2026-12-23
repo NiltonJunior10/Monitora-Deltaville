@@ -3190,7 +3190,7 @@ function renderLocations(){
 function renderV8Status(st,incomplete,reason){
   const root=$("#v8Status");if(!root)return;
   const unknown=incomplete&&st==="normal";
-  const titles={normal:"Tudo tranquilo",attention:"Atenção",alert:"Alerta ativo",critical:"Situação crítica"};
+  const titles={normal:"Sem relatos ativos",attention:"Atenção",alert:"Alerta ativo",critical:"Situação crítica"};
   const icons={normal:"shield-check",attention:"info",alert:"triangle-alert",critical:"octagon-alert"};
   root.dataset.state=unknown?"unknown":st;
   root.querySelector("use")?.setAttribute("href","#i-"+(unknown?"info":(icons[st]||"shield-check")));
@@ -3216,7 +3216,7 @@ function renderStatus(){
   $("#overallStatus").textContent=text;
   $("#overallStatus").style.color=st==="normal"?"#10B981":st==="attention"?"#B17D00":st==="alert"?"#D45E18":"#C52F42";
   $("#overallPill").className=`status-pill ${st}`; $("#overallPill").innerHTML=`<i class="v8-dot"></i>${esc(text)}`;
-  const reasons={normal:"Nenhuma ocorrência ou alerta ativo informado.",attention:"Há registros que pedem atenção.",alert:"Há situação de alerta ativa.",critical:"Há ocorrência crítica ativa."};
+  const reasons={normal:"Nenhuma ocorrência comunitária ativa informada. Confira também a previsão e a medição do rio.",attention:"Há registros que pedem atenção.",alert:"Há situação de alerta ativa.",critical:"Há ocorrência crítica ativa."};
   $("#statusReason").textContent=incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st];
   if($("#desktopOverallStatus")){
     $("#desktopOverallStatus").textContent=text;
