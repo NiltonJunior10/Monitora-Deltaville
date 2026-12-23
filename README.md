@@ -92,3 +92,7 @@ A versão 10 introduz um sistema visual completo, com identidade de central cív
 
 ### v10.1.0 — foco em prevenção
 A tela inicial prioriza os três sinais úteis para o morador: previsão de chuva, situação do Rio Biguaçu e relatos ativos. Inclui atalhos diretos para mapa, novo relato e alertas; elimina painéis duplicados e identifica explicitamente quando não há medição hidrológica oficial válida.
+
+
+### v10.2.0 — prioridade climática e leitura hidrológica segura
+A tela inicial passa a exibir ocorrências climáticas e o painel do Rio Biguaçu antes dos demais indicadores. O registro de ocorrência fica centralizado no botão principal da navegação. Leituras hidrológicas antigas ou sem conexão validada deixam de aparecer como nível atual; o histórico permanece disponível com indicação de que não representa uma leitura em tempo real.
