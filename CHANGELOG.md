@@ -1,3 +1,11 @@
+## v10.2.0 — 2026-12-23
+
+- Eventos climáticos e ocorrências ativas movidos para o topo da tela inicial.
+- Painel do Rio Biguaçu promovido para a área prioritária da tela inicial.
+- Ação de registrar ocorrência centralizada no botão principal da navegação; removidos atalhos duplicados.
+- Leituras antigas ou sem conexão validada não são mais apresentadas como nível atual; histórico continua disponível.
+- Links diretos para a estação EPAGRI/CIRAM e para a Rede Integrada da Defesa Civil.
+
 ## v7.1.0 — 2026-12-22
 
 - Reformulação visual transversal com nova camada de design responsiva, hierarquia tipográfica, superfícies consistentes, estados de foco e tema claro/escuro.
