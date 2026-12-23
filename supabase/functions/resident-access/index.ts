@@ -90,6 +90,11 @@ Deno.serve(async (req) => {
     const retry=await reserveAttempt(req,key);
     if(retry)return json({error:'TOO_MANY_ATTEMPTS',retry_after:retry},429,{'Retry-After':String(retry)});
 
+    // Legacy account migration is intentionally disabled. This public endpoint
+    // cannot establish account ownership; recovery requires out-of-band
+    // verification and an explicit administrator-approved operation.
+    if(action==="claim_legacy")return json({error:"LEGACY_APPROVAL_REQUIRED"},403);
+
     if(action==="login"){
       const accounts=await accountsForUnit(key);
       for(const account of accounts){
@@ -114,17 +119,11 @@ Deno.serve(async (req) => {
     const unitAccounts=await accountsForUnit(key);
     if(await pinAlreadyUsed(unitAccounts,pin))return json({error:"PIN_ALREADY_USED"},409);
 
-    let legacyProfile:any=null;
-    if(action==="claim_legacy"){
-      const matches=unitProfiles.filter((p:any)=>norm(p.first_name)===norm(first)&&norm(p.last_name)===norm(last));
-      if(matches.length!==1){
-          return json({error:"LEGACY_NOT_MATCHED"},404);
-      }
-      legacyProfile=matches[0];
-      if(unitAccounts.some((a:any)=>a.user_id===legacyProfile.user_id))return json({error:"ACCOUNT_EXISTS"},409);
-    }else if(unitProfiles.length>=2){
-      return json({error:"UNIT_FULL"},409);
-    }
+    // Do not let the ordinary registration route become a fallback for a
+    // legacy profile that has no login account. That case also requires review.
+    const unclaimedProfiles=unitProfiles.filter((p:any)=>!unitAccounts.some((a:any)=>a.user_id===p.user_id));
+    if(unclaimedProfiles.length)return json({error:"LEGACY_APPROVAL_REQUIRED"},403);
+    if(unitProfiles.length>=2)return json({error:"UNIT_FULL"},409);
 
     const email=`resident-${crypto.randomUUID()}@monitora.local`;
     const {data:created,error:createError}=await admin.auth.admin.createUser({
@@ -135,30 +134,19 @@ Deno.serve(async (req) => {
 
     const newId=created.user.id;
     try{
-      if(legacyProfile){
-        const {error:migrateError}=await admin.rpc("claim_legacy_account_atomic",{
-          p_old_user_id:legacyProfile.user_id,
-          p_new_user_id:newId,
-          p_auth_email:email,
-          p_login_key:key
-        });
-        if(migrateError)throw migrateError;
-        await admin.auth.admin.deleteUser(legacyProfile.user_id).catch(()=>{});
-      }else{
-        const {error:pe}=await admin.from("profiles").insert({
-          user_id:newId,first_name:first,last_name:last,condominium_id:condominiumId,house_or_lot:house
-        });
-        if(pe){
-          if(String(pe.message||"").includes("UNIT_FULL"))throw new Error("UNIT_FULL");
-          throw pe;
-        }
-        const {error:le}=await admin.from("login_accounts").insert({
-          user_id:newId,condominium_id:condominiumId,house_or_lot:house,login_key:key,auth_email:email
-        });
-        if(le)throw le;
+      const {error:pe}=await admin.from("profiles").insert({
+        user_id:newId,first_name:first,last_name:last,condominium_id:condominiumId,house_or_lot:house
+      });
+      if(pe){
+        if(String(pe.message||"").includes("UNIT_FULL"))throw new Error("UNIT_FULL");
+        throw pe;
       }
+      const {error:le}=await admin.from("login_accounts").insert({
+        user_id:newId,condominium_id:condominiumId,house_or_lot:house,login_key:key,auth_email:email
+      });
+      if(le)throw le;
 
-      return json({ok:true,migrated:!!legacyProfile,session:await makeSession(email,pin)});
+      return json({ok:true,migrated:false,session:await makeSession(email,pin)});
     }catch(e){
       await admin.from("login_accounts").delete().eq("user_id",newId).catch(()=>{});
       await admin.from("profiles").delete().eq("user_id",newId).catch(()=>{});

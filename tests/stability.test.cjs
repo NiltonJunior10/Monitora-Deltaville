@@ -121,3 +121,53 @@ test('release version and service-worker shell match files',()=>{
     assert.ok(fs.existsSync(path.join(root,'public',entry.split('?')[0])),entry);
   }
 });
+
+
+test('claim_legacy direct calls are rate-limited and rejected before account or auth mutation',async()=>{
+  const rpcCalls=[];let reads=0,creates=0;
+  const db={
+    rpc:async(name,args)=>{rpcCalls.push({name,args});return {data:0};},
+    from(){reads++;throw new Error('claim_legacy must not query profiles or accounts');},
+    auth:{admin:{createUser:async()=>{creates++;throw new Error('must not create users');},deleteUser:async()=>{throw new Error('must not delete users');}}}
+  };
+  const handler=edge('resident-access',db);
+  const response=await handler(request({action:'claim_legacy',condominium_id:'test-condo',house_or_lot:'12',first_name:'Test',last_name:'Resident',pin:'483927'}));
+  assert.equal(response.status,403);
+  assert.deepEqual(await response.json(),{error:'LEGACY_APPROVAL_REQUIRED'});
+  assert.equal(rpcCalls.length,2,'unit and IP rate-limit buckets must both be reserved');
+  assert.deepEqual(rpcCalls.map(x=>x.args.p_limit),[20,60]);
+  assert.ok(rpcCalls.every(x=>x.name==='reserve_access_attempt'));
+  assert.equal(reads,0);
+  assert.equal(creates,0);
+});
+test('claim_legacy is rate-limited before its disabled response',async()=>{
+  let calls=0,reads=0;
+  const handler=edge('resident-access',{rpc:async()=>({data:++calls===1?0:600}),from(){reads++;throw Error('must not query');}});
+  const response=await handler(request({action:'claim_legacy',condominium_id:'test-condo',house_or_lot:'12',first_name:'Test',last_name:'Resident',pin:'483927'}));
+  assert.equal(response.status,429);
+  assert.equal((await response.json()).error,'TOO_MANY_ATTEMPTS');
+  assert.equal(reads,0);
+});
+test('ordinary registration cannot bypass approval when a legacy profile has no login account',async()=>{
+  let creates=0;const reads=[];
+  const db={rpc:async()=>({data:0}),from(table){reads.push(table);return builder(steps=>{
+    if(table==='condominiums')return {data:{id:'test-condo',active:true}};
+    if(table==='profiles')return {data:[{user_id:'old-user',first_name:'Old',last_name:'Resident',house_or_lot:'12'}]};
+    if(table==='login_accounts')return {data:[]};
+    throw new Error('unexpected table '+table);
+  });},auth:{admin:{createUser:async()=>{creates++;return {data:{user:{id:'new-user'}},error:null};}}}};
+  const handler=edge('resident-access',db);
+  const response=await handler(request({action:'register',condominium_id:'test-condo',house_or_lot:'12',first_name:'New',last_name:'Resident',pin:'483927'}));
+  assert.equal(response.status,403);
+  assert.deepEqual(await response.json(),{error:'LEGACY_APPROVAL_REQUIRED'});
+  assert.equal(creates,0);
+});
+test('legacy recovery UI no longer requests or submits a PIN',()=>{
+  const auth=fs.readFileSync(path.join(root,'public/auth.js'),'utf8');
+  const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
+  assert.match(auth,/LEGACY_APPROVAL_REQUIRED/);
+  assert.match(auth,/confirmada fora do aplicativo/);
+  assert.match(auth,/querySelectorAll\("label, \.grid2, \.primary"\)/);
+  assert.match(html,/<form id="legacyForm"/);
+  assert.match(html,/id="legacyPin"/);
+});

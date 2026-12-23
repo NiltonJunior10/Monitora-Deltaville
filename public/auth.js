@@ -8,10 +8,19 @@ function switchAccessMode(mode){
   $$("[data-access-panel]").forEach(p=>p.hidden=p.dataset.accessPanel!==mode);
   $$("[data-access-mode]").forEach(b=>b.classList.toggle("selected",b.dataset.accessMode===mode));
   $("#accessTabs").hidden=mode==="legacy";
+  const legacyForm=$("#legacyForm");
+  if(legacyForm){
+    legacyForm.querySelectorAll("label, .grid2, .primary").forEach(el=>el.hidden=mode==="legacy");
+    const note=legacyForm.querySelector(".legacy-note");
+    if(note){
+      note.querySelector("b").textContent="Recuperação sujeita à aprovação da administração";
+      note.querySelector("span").textContent="A migração automática foi desativada. A titularidade precisa ser confirmada fora do aplicativo pela administração antes de qualquer alteração no cadastro.";
+    }
+  }
   const titles={
     login:["Entrar no aplicativo","Sem e-mail. Use seu condomínio, casa/lote e PIN."],
     register:["Criar cadastro","Cadastre-se uma vez e use o mesmo acesso no navegador ou app instalado."],
-    legacy:["Recuperar cadastro anterior","Crie um PIN para continuar usando o cadastro que já existe."]
+    legacy:["Recuperação de cadastro","Entre em contato com a administração para confirmar a titularidade."]
   };
   $("#accessTitle").textContent=titles[mode][0];
   $("#accessSubtitle").textContent=titles[mode][1];
@@ -52,6 +61,7 @@ function accessErrorMessage(code){
   const m={
     INVALID_ACCESS:"Não foi possível entrar. Confira condomínio, casa/lote e PIN.",
     TOO_MANY_ATTEMPTS:"Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.",
+    LEGACY_APPROVAL_REQUIRED:"A recuperação exige confirmação de titularidade fora do aplicativo e aprovação da administração.",
     PIN_WEAK:"Escolha um PIN sem sequências ou números repetidos.",
     ACCOUNT_NOT_FOUND:"Cadastro não encontrado para esse condomínio e casa/lote.",
     PIN_INCORRECT:"PIN incorreto.",
@@ -118,7 +128,11 @@ async function handleRegister(e){
     await applyReturnedSession(data.session);
     toast("Cadastro criado. Guarde seu PIN.");
   }catch(e){
-    if(e.message==="LEGACY_ACCOUNT"){prefillLegacyFromRegister();switchAccessMode("legacy");}
+    if(e.message==="LEGACY_APPROVAL_REQUIRED"){
+      switchAccessMode("legacy");
+      $("#legacyError").textContent=accessErrorMessage(e.message);
+      return;
+    }
     err.textContent=accessErrorMessage(e.message);
   }
 }
@@ -136,18 +150,8 @@ function prefillLegacyFromProfile(){
   setHouseValue("legacyHouseLot",p.house_or_lot);
 }
 async function handleLegacyClaim(e){
-  e.preventDefault();const err=$("#legacyError");err.textContent="";
-  const pin=$("#legacyPin").value.trim(),pin2=$("#legacyPin2").value.trim();
-  const house=$("#legacyHouseLot").value.trim();
-  if(!$("#legacyCondominium").value){err.textContent="Selecione o condomínio.";$("#legacyCondominium").focus();return;}
-  if(!validHouseLot(house)){err.textContent=houseLotError();$("#legacyHouseLot").focus();return;}
-  if(pin!==pin2){err.textContent="Os PINs não são iguais.";return;}
-  try{
-    const payload={action:"claim_legacy",first_name:$("#legacyFirstName").value.trim(),last_name:$("#legacyLastName").value.trim(),condominium_id:$("#legacyCondominium").value,house_or_lot:normalizeHouseLotInput(house),pin};
-    const data=await residentAccess(payload);
-    await applyReturnedSession(data.session);
-    toast("Cadastro recuperado. Agora você pode usar o mesmo PIN em outros aparelhos.");
-  }catch(e){err.textContent=accessErrorMessage(e.message);}
+  e.preventDefault();
+  $("#legacyError").textContent=accessErrorMessage("LEGACY_APPROVAL_REQUIRED");
 }
 async function logoutAndSwitch(){
   const legacy=state.user?.is_anonymous===true;
