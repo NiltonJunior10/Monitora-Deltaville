@@ -534,7 +534,6 @@ async function startSignedInApp(){
   renderAll();
   await window.initResidentDashboard?.();
   subscribeRealtime();
-  loadCachedWeather();
   loadWeather();
   scheduleWeatherRefresh();
   loadRiverStatus();
