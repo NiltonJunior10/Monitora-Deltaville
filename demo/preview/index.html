@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B63CE">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Monitora">
+  <meta name="description" content="Monitora Deltaville — monitoramento comunitário de lagos, alagamentos e eventos climáticos.">
+  <link rel="stylesheet" href="../../public/styles.css?v=758">
+  <link rel="stylesheet" href="../../public/stability.css?v=757">
+  <link rel="stylesheet" href="../../public/apple-ui.css?v=757">
+  <link rel="stylesheet" href="../../public/v6.css?v=704">
+  <link rel="stylesheet" href="../../public/v8.css?v=772">
+  <link rel="stylesheet" href="../../public/river-desktop.css?v=720">
+  <link rel="stylesheet" href="../../public/sidebar-desktop.css?v=758">
+  <link rel="stylesheet" href="../../public/redesign.css?v=3">
+  <link rel="stylesheet" href="../../public/v9-experience.css?v=1">
+  <link rel="stylesheet" href="../../public/v10-command-center.css?v=6">
+  <link rel="stylesheet" href="../../public/accessibility.css?v=1">
+  <script src="../../public/theme-init.js?v=702"></script>
+<title>Monitora Deltaville</title>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:99999;padding:10px 14px;background:#082c55;color:#fff;text-align:center;font:700 11px/1.4 system-ui;letter-spacing:.04em">PRÉVIA DEMONSTRATIVA · DADOS FICTÍCIOS · SEM CONEXÃO COM SUPABASE</div>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6Z"/><path d="m9 12 2 2 4-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7h.01"/></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="M12 3.8 21.2 20H2.8Z"/><path d="M12 10v4.4M12 17.2h.01"/></symbol>
+    <symbol id="i-octagon-alert" viewBox="0 0 24 24"><path d="M8.4 3h7.2L21 8.4v7.2L15.6 21H8.4L3 15.6V8.4Z"/><path d="M12 8v5M12 16.2h.01"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.4-2.2h5.2L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L15 13l5 4.5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-5"/><path d="M8 16a4 4 0 0 1-1-7.8 5 5 0 0 1 10 0A4 4 0 0 1 16 16Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.8 5 13.5h6l-1 7.7 8-10.7h-6Z"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M4.5 16.5v-4l2-5a1.5 1.5 0 0 1 1.4-1h8.2a1.5 1.5 0 0 1 1.4 1l2 5v4Z"/><path d="M4.5 12.5h15M7.5 16.5V19M16.5 16.5V19M7.6 15h.01M16.4 15h.01"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M3 9.5c3 0 3-2.5 6-2.5s3 2.5 6 2.5 3-2.5 6-2.5"/><path d="M3 16c3 0 3-2.5 6-2.5s3 2.5 6 2.5 3-2.5 6-2.5"/></symbol>
+    <symbol id="i-waves3" viewBox="0 0 24 24"><path d="M3 6.5c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M3 12c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M3 17.5c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h6.3a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h6.3"/></symbol>
+    <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol>
+    <symbol id="i-arrows-h" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </defs>
+</svg>
+  <div id="connectionNotice" role="status" aria-live="polite" hidden></div>
+  <div class="app-shell" id="app">
+    <aside class="desktop-sidebar" aria-label="Navegação desktop">
+      <button class="desktop-brand" data-nav="home" aria-label="Ir para o início">
+        <img src="../../public/assets/brand-mark.svg" alt="">
+        <span><b>Monitora</b><strong>Deltaville</strong></span>
+      </button>
+
+      <nav class="desktop-nav">
+        <button type="button" class="desktop-nav-item desktop-nav-register" data-desktop-report aria-label="Registrar ocorrência">
+          <span class="desktop-nav-icon desktop-nav-register-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>
+          </span>
+          <span class="desktop-nav-register-copy">
+            <b>Registrar ocorrência</b>
+            <small>Informar problema no bairro</small>
+          </span>
+        </button>
+        <button data-nav="map" class="desktop-nav-item">
+          <span class="desktop-nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5.2 5-2 8 2.6 5-2v14.9l-5 2-8-2.6-5 2Z"/><path d="M8 3.2v14.9M16 5.8v14.9"/></svg>
+          </span><b>Mapa</b>
+        </button>
+        <button data-nav="events" class="desktop-nav-item"><span class="desktop-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h7"/></svg></span><b>Eventos</b></button>
+        <button data-nav="alerts" class="desktop-nav-item">
+          <span class="desktop-nav-icon desktop-nav-alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <i class="desktop-alert-badge" id="desktopAlertBadge" hidden>0</i>
+          </span><b>Alertas</b>
+        </button>
+        <button data-nav="reports" class="desktop-nav-item">
+          <span class="desktop-nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          </span><b>Relatórios</b>
+        </button>
+        <button type="button" class="desktop-nav-item desktop-theme-toggle" id="themeToggleDesktop" role="switch" aria-checked="false">
+          <span class="desktop-nav-icon theme-nav-icon">
+            <svg class="theme-moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>
+          </span><b id="themeToggleDesktopLabel">Tema escuro</b>
+        </button>
+      </nav>
+
+      <div class="desktop-sidebar-spacer"></div>
+      <div class="desktop-community-note">
+        <div class="desktop-neighborhood-scene" aria-hidden="true">
+          <img src="../../public/assets/sidebar-deltaville-reference-v724.webp" alt="">
+        </div>
+        <p>Juntos por um<br><strong>Deltaville mais seguro</strong><br>e bem cuidado.</p>
+        <span class="desktop-community-accent" aria-hidden="true"></span>
+        <small>Monitora Deltaville<br>v10.7.0</small>
+      </div>
+    </aside>
+    <header class="topbar">
+      <div class="desktop-greeting">
+        <p>MONITORA DELTAVILLE</p>
+        <h1 id="desktopHelloTitle">Olá</h1>
+        <span id="desktopResidentLine">Sem dados</span>
+      </div>
+
+      <button class="brand" data-nav="home" aria-label="Ir para o início">
+        <img src="../../public/assets/brand-mark.svg" alt="">
+        <span><b>Monitora</b><strong>Deltaville</strong></span>
+      </button>
+      <button type="button" class="v7-mobile-avatar" id="mobileAvatar" data-nav="profile" aria-label="Abrir meu perfil">MD</button>
+
+      <button type="button" class="top-weather weather-compact" id="desktopWeatherTrigger" aria-label="Abrir detalhes da previsão do tempo" aria-expanded="false" aria-controls="desktopWeatherPanel">
+        <div class="weather-compact__current">
+          <div class="weather-compact__icon" id="topWeatherIcon" aria-hidden="true"></div>
+          <div class="weather-compact__copy">
+            <span id="weatherHeadline">Deltaville</span>
+            <strong id="weatherTemp">—</strong>
+            <small id="topWeatherCondition">Condição atual</small>
+          </div>
+        </div>
+
+        <span class="top-weather-official-badge weather-compact__alert" id="topWeatherOfficialAlert" hidden aria-live="polite"></span>
+
+        <div class="weather-compact__rain">
+          <span>Chuva nas próximas 6h</span>
+          <b id="topWeatherRain">—</b>
+        </div>
+
+        <span class="weather-compact__chevron" aria-hidden="true">›</span>
+      </button>
+
+      <div class="desktop-account">
+        <button type="button" class="desktop-bell" data-nav="alerts" aria-label="Abrir alertas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <i id="desktopBellBadge" hidden>0</i>
+        </button>
+        <span class="desktop-account-divider"></span>
+        <button type="button" class="desktop-profile-trigger" data-nav="profile" aria-label="Abrir meu perfil">
+          <div class="desktop-avatar" id="desktopAvatar">—</div>
+          <div class="desktop-account-copy">
+            <b id="desktopAccountName">Morador</b>
+            <small id="desktopAccountRole">Deltaville</small>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <section class="desktop-weather-panel weather-sheet weather-sheet--desktop" id="desktopWeatherPanel" hidden aria-label="Detalhes da previsão do tempo">
+      <div class="weather-sheet__header">
+        <div>
+          <h2>Previsão para o Deltaville</h2>
+          <p id="desktopWeatherProviderLine">Atualizado pelo Google Weather</p>
+        </div>
+        <button type="button" class="weather-sheet__close desktop-weather-close" id="desktopWeatherClose" aria-label="Fechar previsão">×</button>
+      </div>
+
+      <div class="weather-sheet__hero">
+        <div class="weather-sheet__hero-main">
+          <div class="weather-sheet__hero-icon" id="desktopWeatherHeroIcon" aria-hidden="true"></div>
+          <div class="weather-sheet__hero-temp">
+            <strong id="desktopWeatherHeroTemp">—</strong>
+            <span id="desktopWeatherCondition">Condição atual</span>
+          </div>
+        </div>
+        <div class="weather-sheet__hero-meta">
+          <b id="desktopWeatherHeroRange">Máx. — • Mín. —</b>
+          <span id="desktopWeatherSourceLabel">Google Weather</span>
+          <small id="desktopWeatherUpdated">Atualizando…</small>
+        </div>
+      </div>
+
+      <div class="weather-sheet__alerts" id="desktopWeatherAlerts" hidden aria-live="polite">
+        <div class="desktop-weather-alert-list" id="desktopWeatherAlertList"></div>
+      </div>
+
+      <div class="weather-sheet__grid">
+        <article class="weather-mini-card" id="desktopWeatherRainCard">
+          <div class="weather-mini-card__icon rain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3S6 10.2 6 15a6 6 0 0 0 12 0C18 10.2 12 3 12 3Z"/></svg></div>
+          <div>
+            <small>Chuva próximas 6h</small>
+            <strong id="desktopWeatherRain">—</strong>
+            <span id="desktopWeatherChance">Chance —</span>
+          </div>
+        </article>
+
+        <article class="weather-mini-card" id="desktopWeatherHailCard">
+          <div class="weather-mini-card__icon hail" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 15.5h9a4 4 0 0 0 .4-8 5.3 5.3 0 0 0-10-.8A4.4 4.4 0 0 0 7.5 15.5Z"/><path d="M8 19h.01M12 20h.01M16 19h.01"/></svg></div>
+          <div>
+            <small>Granizo</small>
+            <strong id="desktopWeatherHail">—</strong>
+            <span id="desktopWeatherHailDetail">Aguardando previsão</span>
+          </div>
+        </article>
+
+        <article class="weather-mini-card" id="desktopWeatherWindCard">
+          <div class="weather-mini-card__icon wind" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h11.5a2.5 2.5 0 1 0-2.2-3.7M3 12h15a2.5 2.5 0 1 1-2.2 3.7M3 16h7"/></svg></div>
+          <div>
+            <small>Rajadas de vento</small>
+            <strong id="desktopWeatherWind6h">—</strong>
+            <span id="desktopWeatherWindStatus">Aguardando previsão</span>
+          </div>
+        </article>
+
+        <article class="weather-mini-card" id="desktopWeatherRainNowCard">
+          <div class="weather-mini-card__icon rain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3S6 10.2 6 15a6 6 0 0 0 12 0C18 10.2 12 3 12 3Z"/></svg></div>
+          <div>
+            <small>Precipitação última hora</small>
+            <strong id="desktopWeatherNowRain">—</strong>
+            <span id="desktopWeatherNowRainDetail">Estimativa do Google Weather</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+        <main>
+      <section class="page active" data-page="home">
+        <div class="hello">
+          <div>
+            <p class="eyebrow">MONITORA DELTAVILLE</p>
+            <h1 id="helloTitle">Olá</h1>
+            <p id="residentLine" class="muted">Sem dados</p>
+          </div>
+          <span class="status-pill normal" id="overallPill"><i class="v8-dot"></i>Normal</span>
+        </div>
+
+        <section class="emergency-contacts" aria-labelledby="emergencyContactsTitle">
+          <div class="emergency-contacts-copy">
+            <strong id="emergencyContactsTitle">Emergência</strong>
+            <span>Em situação de risco imediato, ligue para os serviços oficiais.</span>
+          </div>
+          <a class="emergency-contact-link" href="tel:199" aria-label="Ligar para a Defesa Civil, 199"><b>199</b><span>Defesa Civil</span></a>
+          <a class="emergency-contact-link" href="tel:193" aria-label="Ligar para os Bombeiros, 193"><b>193</b><span>Bombeiros</span></a>
+        </section>
+
+        <section class="v7-mobile-dashboard" aria-label="Painel do Deltaville">
+          <div class="v7-context-row">
+            <span class="v7-location-line">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11A6 6 0 1 0 6 10c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>
+              Deltaville, Biguaçu – SC
+            </span>
+            <span class="v7-system-pill online" id="v7SystemStatus"><i></i>Sistema online</span>
+          </div>
+
+          <section class="v8-status" id="v8Status" data-state="normal" aria-label="Situação do Deltaville">
+            <div class="v8-status-main">
+              <span class="v8-status-icon" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" focusable="false"><use href="#i-shield-check"/></svg></span>
+              <div class="v8-status-copy" aria-live="polite">
+                <small>Situação dos relatos da comunidade</small>
+                <strong id="v8StatusTitle">Sem dados</strong>
+                <span id="v8StatusReason">Consultando relatos da comunidade.</span>
+              </div>
+            </div>
+            <div class="v8-status-chips" id="v8StatusChips" hidden></div>
+          </section>
+
+          <div class="v7-summary-grid">
+            <button type="button" class="v7-summary-card weather" data-v7-weather-details aria-expanded="false" aria-controls="v7WeatherDetails">
+              <span class="v7-summary-icon blue v7-weather-condition-icon" id="v7WeatherIcon" aria-hidden="true">
+                <svg class="weather-condition-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></svg>
+              </span>
+              <span class="v7-summary-copy">
+                <small>Condições atuais</small>
+                <strong id="v7WeatherTemp">—</strong>
+                <span><b id="v7WeatherRain">—</b> chuva • próximas 6h</span>
+                <span id="v7WeatherChance">Chance —</span>
+                <span class="v7-weather-risk" id="v7WeatherRisk" hidden></span>
+              </span>
+              <span class="v7-card-chevron"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
+            </button>
+
+
+            <button type="button" class="v7-summary-card reports" data-nav="reports">
+              <span class="v7-summary-icon blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.8 19c.7-4 2.4-6 5.2-6s4.5 2 5.2 6"/><path d="M16 5.5a2.6 2.6 0 0 1 0 5.1M16.5 13.3c2.2.5 3.5 2.4 3.9 5.2"/></svg>
+              </span>
+              <span class="v7-summary-copy">
+                <small>Relatos nas últimas 24h</small>
+                <strong id="v7Reports24h">0</strong>
+                <span id="v7ReportsCaption">Registros recentes</span>
+              </span>
+              <span class="v7-card-chevron"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
+            </button>
+
+            <button type="button" class="v7-summary-card active" data-nav="alerts">
+              <span class="v7-summary-icon green" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6Z"/><path d="m9 12 2 2 4-5"/></svg>
+              </span>
+              <span class="v7-summary-copy">
+                <small>Ocorrências ativas</small>
+                <strong id="v7ActiveCount">0</strong>
+                <span id="v7ActiveStatus">Tudo sob controle</span>
+              </span>
+              <span class="v7-card-chevron"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
+            </button>
+          </div>
+
+
+          <section class="v7-weather-details weather-sheet weather-sheet--mobile" id="v7WeatherDetails" hidden aria-label="Detalhes das condições do tempo">
+            <div class="weather-sheet__grabber" aria-hidden="true"></div>
+
+            <div class="weather-sheet__header">
+              <div>
+                <h2>Previsão para o Deltaville</h2>
+                <p id="v7WeatherProvider">Atualizado pelo Google Weather</p>
+              </div>
+              <button type="button" class="weather-sheet__close" data-v7-weather-close aria-label="Fechar previsão">×</button>
+            </div>
+
+            <div class="weather-sheet__hero">
+              <div class="weather-sheet__hero-main">
+                <div class="weather-sheet__hero-icon" id="v7WeatherHeroIcon" aria-hidden="true"></div>
+                <div class="weather-sheet__hero-temp">
+                  <strong id="v7WeatherHeroTemp">—</strong>
+                  <span id="v7WeatherCondition">Condição atual</span>
+                </div>
+              </div>
+              <div class="weather-sheet__hero-meta">
+                <b id="v7WeatherHeroRange">Máx. — • Mín. —</b>
+                <span>Google Weather</span>
+                <small id="v7WeatherUpdated">Atualizando…</small>
+              </div>
+            </div>
+
+            <div class="weather-sheet__alerts" id="v7WeatherOfficialAlerts" hidden aria-live="polite">
+              <div class="desktop-weather-alert-list v7-weather-alert-list" id="v7WeatherAlertList"></div>
+            </div>
+
+            <div class="weather-sheet__grid">
+              <article class="weather-mini-card">
+                <div class="weather-mini-card__icon rain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3S6 10.2 6 15a6 6 0 0 0 12 0C18 10.2 12 3 12 3Z"/></svg></div>
+                <div>
+                  <small>Chuva próximas 6h</small>
+                  <strong id="v7WeatherRainDetail">—</strong>
+                  <span id="v7WeatherChanceDetail">Chance —</span>
+                </div>
+              </article>
+
+              <article class="weather-mini-card">
+                <div class="weather-mini-card__icon hail" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 15.5h9a4 4 0 0 0 .4-8 5.3 5.3 0 0 0-10-.8A4.4 4.4 0 0 0 7.5 15.5Z"/><path d="M8 19h.01M12 20h.01M16 19h.01"/></svg></div>
+                <div>
+                  <small>Granizo</small>
+                  <strong id="v7WeatherHail">—</strong>
+                  <span id="v7WeatherHailDetail">Aguardando previsão</span>
+                </div>
+              </article>
+
+              <article class="weather-mini-card">
+                <div class="weather-mini-card__icon wind" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h11.5a2.5 2.5 0 1 0-2.2-3.7M3 12h15a2.5 2.5 0 1 1-2.2 3.7M3 16h7"/></svg></div>
+                <div>
+                  <small>Rajadas de vento</small>
+                  <strong id="v7WeatherWind6h">—</strong>
+                  <span id="v7WeatherWindStatus">Aguardando previsão</span>
+                </div>
+              </article>
+
+              <article class="weather-mini-card">
+                <div class="weather-mini-card__icon rain" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3S6 10.2 6 15a6 6 0 0 0 12 0C18 10.2 12 3 12 3Z"/></svg></div>
+                <div>
+                  <small>Precipitação última hora</small>
+                  <strong id="v7WeatherNowRain">—</strong>
+                  <span id="v7WeatherNowRainDetail">Estimativa do Google Weather</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+                    <section class="v7-recent-panel">
+            <div class="v7-section-head">
+              <div>
+                <span class="v7-section-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <b>Ocorrências recentes</b>
+              </div>
+              <button type="button" data-nav="alerts">Ver todas <span><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span></button>
+            </div>
+            <div class="v7-recent-list" id="v7RecentList">
+              <div class="v8-skel-row"><i class="v8-skel"></i><span><b class="v8-skel"></b><b class="v8-skel"></b></span></div><div class="v8-skel-row"><i class="v8-skel"></i><span><b class="v8-skel"></b><b class="v8-skel"></b></span></div><div class="v8-skel-row"><i class="v8-skel"></i><span><b class="v8-skel"></b><b class="v8-skel"></b></span></div>
+            </div>
+          </section>
+
+          <button type="button" class="v7-community-cta" id="v7CommunityReport">
+            <span class="v7-community-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c.7-4.3 2.5-6.4 5.5-6.4s4.8 2.1 5.5 6.4M14 14.2c3.7-.6 6 1.3 7 5.8"/></svg>
+            </span>
+            <span><b>A sua voz faz a diferença</b><small>Relate situações na sua região e ajude a manter a comunidade segura.</small></span>
+            <i><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></i>
+          </button>
+        </section>
+
+        <section class="status-card">
+          <div>
+            <span class="label">Situação da comunidade</span>
+            <strong id="overallStatus">Sem dados</strong>
+            <small id="statusReason">Consultando relatos da comunidade.</small>
+          </div>
+          <div class="status-stats">
+            <article class="status-alerts-tile">
+              <div class="status-stat-head">
+                <span>Alertas ativos</span>
+                <button class="notify-inline-btn" id="notifyBtn" type="button" aria-label="Abrir alertas" title="Abrir alertas">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                    <path d="M10 21h4"/>
+                  </svg>
+                  <i id="notifyDot" hidden></i>
+                </button>
+              </div>
+              <b id="homeCount">0</b>
+              <small class="notify-inline-copy" id="notifyInlineCopy">Ver alertas</small>
+            </article>
+            <article><span>Chuva próxima 6h</span><b id="rain6h">—</b><small id="rainChance">—</small></article>
+          </div>
+        </section>
+
+        <section class="river-level-card" id="riverLevelCard" aria-labelledby="riverLevelTitle">
+          <div class="river-level-head">
+            <div class="river-level-title">
+              <span class="river-title-icon" aria-hidden="true">
+                <svg class="ui-i" viewBox="0 0 24 24" focusable="false"><use href="#i-waves3"/></svg>
+              </span>
+              <div>
+                <p class="kicker">MONITORAMENTO HIDROLÓGICO</p>
+                <h2 id="riverLevelTitle">RIO BIGUAÇU</h2>
+                <p class="m11-river-caution">A integração automática está indisponível. Não exibimos leitura antiga como atual. Consulte a estação oficial ou o mapa da Defesa Civil.</p>
+              </div>
+            </div>
+            <span class="river-status-badge unknown" id="riverStatusBadge">SEM COTA OFICIAL</span>
+          </div>
+
+          <div class="river-level-body">
+            <aside class="river-level-primary">
+              <div class="river-primary-reading">
+                <strong id="riverLevelValue">—</strong>
+                <span class="river-trend unknown" id="riverTrend">Sem dados</span>
+              </div>
+              <div class="river-primary-variation">
+                <span>Variação em 1 hora</span>
+                <b id="riverVariation">—</b>
+              </div>
+              <div class="river-primary-updated">
+                <span>Última medição</span>
+                <small id="riverUpdated">Sem dados</small>
+              </div>
+            </aside>
+
+            <div class="river-chart-wrap">
+              <div class="river-chart-head">
+                <div class="river-chart-heading">
+                  <b>Evolução do nível</b>
+                  <small id="riverPeriodLabel">Últimas 24 horas</small>
+                </div>
+              </div>
+
+              <div class="river-chart-summarybar">
+                <div class="river-chart-metrics" id="riverChartMetrics">
+                  <div class="river-metric-card" id="riverMetricDeltaCard">
+                    <span class="river-metric-icon" id="riverMetricDeltaIcon" aria-hidden="true">→</span>
+                    <div><span>Variação (24h)</span><strong id="riverMetricDelta">—</strong><small id="riverMetricDeltaPct">—</small></div>
+                  </div>
+                  <div class="river-metric-card">
+                    <span class="river-metric-icon max" aria-hidden="true">↑</span>
+                    <div><span>Máximo (24h)</span><strong id="riverMetricMax">—</strong><small id="riverMetricMaxTime">—</small></div>
+                  </div>
+                  <div class="river-metric-card">
+                    <span class="river-metric-icon min" aria-hidden="true">↓</span>
+                    <div><span>Mínimo (24h)</span><strong id="riverMetricMin">—</strong><small id="riverMetricMinTime">—</small></div>
+                  </div>
+                </div>
+
+                <div class="river-chart-actions">
+                  <div class="river-window-chips" id="riverWindowChips" aria-label="Período do gráfico">
+                    <button type="button" data-river-window="1">1h</button>
+                    <button type="button" data-river-window="3">3h</button>
+                    <button type="button" data-river-window="6">6h</button>
+                    <button type="button" data-river-window="12">12h</button>
+                    <button type="button" data-river-window="24" class="active" aria-pressed="true">24h</button>
+                    <button type="button" data-river-window="168">7d</button>
+                  </div>
+                  <a class="river-details-btn" href="https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/" target="_blank" rel="noopener noreferrer">
+                    <svg class="ui-i" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#i-bars"/></svg>
+                    <span>Ver em detalhes</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="river-chart" id="riverChart">
+                <div class="river-chart-empty">Histórico ainda não disponível.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="river-level-foot">
+            <span class="river-freshness-wrap"><i aria-hidden="true">◷</i><span id="riverFreshness">Nenhuma medição armazenada.</span></span>
+            <span>Fontes: <a href="https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/" target="_blank" rel="noopener noreferrer">EPAGRI/CIRAM</a> · <a href="https://monitoramento.defesacivil.sc.gov.br/mapa" target="_blank" rel="noopener noreferrer">Defesa Civil</a></span>
+          </div>
+          <div id="defesacivilStations" class="defesacivil-stations" aria-live="polite"><p class="defesacivil-empty">Consultando estações oficiais…</p></div>
+        </section>
+
+        <section class="desktop-kpi-row" aria-label="Resumo da comunidade">
+          <button type="button" class="desktop-kpi desktop-kpi-status" data-nav="alerts" aria-label="Abrir avisos da situação da comunidade">
+            <span class="desktop-kpi-shield" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg></span>
+            <div>
+              <small>Situação da comunidade</small>
+              <strong id="desktopOverallStatus">Sem dados</strong>
+              <p id="desktopStatusReason">Consultando relatos da comunidade.</p>
+            </div>
+            <span class="desktop-kpi-action">Ver avisos <svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
+          </button>
+          <button type="button" class="desktop-kpi desktop-kpi-occurrences" data-nav="alerts" aria-label="Abrir ocorrências ativas">
+            <div class="desktop-occurrence-copy">
+              <small>Ocorrências ativas</small>
+              <strong id="desktopOccurrenceCount">0</strong>
+            </div>
+            <span class="desktop-occurrence-action">Ver ocorrências <svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span>
+          </button>
+        </section>
+
+
+        <button class="primary wide" id="homeReport">
+          <span class="home-report-plus" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span>
+          <span class="home-report-copy">
+            <b>Registrar ocorrência</b>
+            <small>Ajude a manter o Deltaville seguro</small>
+          </span>
+        </button>
+
+        <section class="section home-map-section">
+          <div class="section-head">
+            <div><p class="kicker">MONITORAMENTO</p><h2>Mapa do Deltaville</h2></div>
+            <button class="link" data-nav="map">Abrir mapa</button>
+          </div>
+          <div class="home-map-shell">
+            <div id="homeMap" class="map map-preview" aria-label="Prévia interativa do mapa do Deltaville"></div>
+            <p id="mapUnavailableNotice" class="map-note" hidden>Mapa indisponível neste aparelho. Tente novamente com conexão e os recursos de mapa carregados.</p>
+            <div class="home-map-hint">Arraste para explorar • toque para abrir</div>
+          </div>
+          <div class="map-legend-card">
+            <b>Status dos pontos</b>
+            <span><i class="dot normal"></i>Normal</span>
+            <span><i class="dot attention"></i>Atenção</span>
+            <span><i class="dot alert"></i>Alerta</span>
+            <span><i class="dot critical"></i>Crítico</span>
+          </div>
+          <p class="map-source-note">Base visual: mapa ilustrado do Deltaville, expandido e suavizado a partir da implantação real do empreendimento.</p>
+        </section>
+
+        <section class="section home-events-section">
+          <div class="section-head">
+            <div><p class="kicker">ALERTAS E RELATOS</p><h2>Eventos climáticos</h2></div>
+            <span class="count" id="occurrenceCount">0</span>
+          </div>
+          <div id="homeOccurrences" class="cards"></div>
+        </section>
+
+        <section class="desktop-bottom-grid">
+          <article class="desktop-summary-card desktop-recent-card">
+            <div class="desktop-card-head">
+              <div><span class="desktop-card-icon"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-list"/></svg></span><b>Ocorrências recentes</b></div>
+              <button type="button" class="desktop-text-link" data-nav="reports">Ver todas <svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></button>
+            </div>
+            <div id="desktopRecentList" class="desktop-recent-list"></div>
+          </article>
+
+          <article class="desktop-summary-card desktop-monitor-card">
+            <div class="desktop-card-head">
+              <div><span class="desktop-card-icon pulse"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg></span><b>Monitoramento</b></div>
+            </div>
+            <div class="desktop-monitor-sections">
+              <section class="desktop-monitor-section desktop-monitor-community">
+                <h3>Relatos da comunidade</h3>
+                <div id="desktopMonitoringList" class="desktop-monitoring-list"></div>
+              </section>
+              <section class="desktop-monitor-section desktop-monitor-sources">
+                <h3>Fontes de monitoramento</h3>
+                <div id="homeMonitoringSources"></div>
+              </section>
+            </div>
+          </article>
+        </section>
+<section class="community-events-preview" aria-labelledby="homeEventsTitle">
+        <div class="community-section-heading">
+          <div><p class="kicker">VIDA NO BAIRRO</p><h2 id="homeEventsTitle">Agenda do Deltaville</h2><p>O que está acontecendo na comunidade.</p></div>
+          <button type="button" class="community-text-link" data-nav="events">Ver agenda <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="homeEventsList" class="community-events-preview-list" aria-live="polite">
+          <div class="community-events-empty compact-empty"><b>Sem dados</b><span>Buscando as próximas atividades.</span></div>
+        </div>
+      </section>
+      </section>
+
+      
+
+      <section class="page" data-page="reports">
+        <div class="page-title desktop-reports-title">
+          <div><p class="kicker">COMUNIDADE</p><h1>Relatórios</h1><p class="muted">Visão consolidada dos registros recentes do Deltaville.</p></div>
+        </div>
+        <section class="reports-summary-grid">
+          <article><small>Ativas</small><b id="reportsActiveCount">0</b></article>
+          <article><small>Atenção</small><b id="reportsAttentionCount">0</b></article>
+          <article><small>Alerta</small><b id="reportsAlertCount">0</b></article>
+          <article><small>Críticas</small><b id="reportsCriticalCount">0</b></article>
+          <article><small>Resolvidas recentes</small><b id="reportsResolvedCount">0</b></article>
+        </section>
+        <section class="reports-panel">
+          <div class="section-head">
+            <div><p class="kicker">POR TIPO</p><h2>Principais registros</h2></div>
+          </div>
+          <div id="reportsTypeList" class="reports-type-list"></div>
+        </section>
+        <section class="reports-panel">
+          <div class="section-head"><div><p class="kicker">POR VIA</p><h2>Histórico por via</h2><small class="muted">Contagem dos registros disponíveis no histórico carregado.</small></div></div>
+          <div id="reportsRoadHistory" class="reports-type-list"></div>
+        </section>
+      </section>
+
+      <section class="page community-events-page" data-page="events">
+        <header class="community-page-heading">
+          <div><p class="kicker">VIDA NO BAIRRO</p><h1>Agenda comunitária</h1><p>Feiras, música, cultura, esporte e encontros no Deltaville.</p></div>
+          <span class="community-event-count" id="eventsCount">0</span>
+        </header>
+        <div class="community-event-filters chips" id="eventCategoryFilters" role="group" aria-label="Filtrar eventos">
+          <button type="button" class="selected" data-event-filter="all" aria-pressed="true">Todos</button>
+          <button type="button" data-event-filter="market" aria-pressed="false">Feiras</button>
+          <button type="button" data-event-filter="music" aria-pressed="false">Música</button>
+          <button type="button" data-event-filter="culture" aria-pressed="false">Cultura</button>
+          <button type="button" data-event-filter="sports" aria-pressed="false">Esporte</button>
+          <button type="button" data-event-filter="community" aria-pressed="false">Comunidade</button>
+          <button type="button" data-event-filter="other" aria-pressed="false">Outros</button>
+        </div>
+        <div id="eventsList" class="community-events-list" aria-live="polite">
+          <div class="community-events-empty"><b>Sem dados</b><span>Buscando atividades confirmadas para o bairro.</span></div>
+        </div>
+        <p class="community-events-footnote">Os eventos são publicados pela administração do Monitora. Confirme detalhes e possíveis alterações com a organização responsável.</p>
+      </section>
+
+      <section class="page" data-page="map">
+        <div class="page-title map-fullscreen-title">
+          <div class="map-title-left">
+            <button type="button" class="map-back-btn" id="mapBackBtn" aria-label="Voltar para o início">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div><p class="kicker">MONITORAMENTO</p><h1>Mapa do Deltaville</h1></div>
+          </div>
+          <button class="small-btn map-report-top" id="mapReport"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Ocorrência</button>
+        </div>
+        <div class="chips" id="mapFilters">
+          <button class="selected" data-filter="all">Todos</button>
+          <button data-filter="lake">Lagos</button>
+          <button data-filter="avenue">Vias</button>
+          <button data-filter="river">Rio</button>
+          <button data-filter="alerts">Alertas</button>
+        </div>
+
+        <div class="map-workspace">
+        <div class="map-shell">
+          <div class="map-floating-toolbar">
+            <button type="button" class="map-chip-btn" id="mapCenterBtn">Centralizar</button>
+            <button type="button" class="map-chip-btn" id="mapLegendBtn">Legenda</button>
+          </div>
+
+          <div class="map-inline-legend" id="mapInlineLegend" hidden>
+            <div class="map-inline-legend__head">
+              <b>Leitura do mapa</b>
+              <button type="button" id="mapLegendCloseBtn" aria-label="Fechar legenda">×</button>
+            </div>
+            <div class="map-inline-legend__grid">
+              <span><i class="legend-symbol water"></i>Lagos monitorados</span>
+              <span><i class="legend-symbol road"></i>Ruas e avenidas</span>
+              <span><i class="legend-symbol river"></i>Rio Biguaçu</span>
+              <span><i class="legend-dot normal"></i>Normal</span>
+              <span><i class="legend-dot attention"></i>Atenção</span>
+              <span><i class="legend-dot alert"></i>Alerta</span>
+              <span><i class="legend-dot critical"></i>Crítico</span>
+            </div>
+          </div>
+
+          <div id="fullMap" class="map map-full"></div>
+          <div class="desktop-map-zoom-hint" aria-hidden="true">
+            <span><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg></span> Role para ampliar ou reduzir
+          </div>
+
+          <div class="selected-point-action selected-point-overlay map-bottom-action" id="selectedPointAction" hidden>
+            <div class="selected-point-copy">
+              <span class="selected-point-dot"></span>
+              <div>
+                <b id="selectedPointActionTitle">Ponto marcado</b>
+                <small id="selectedPointActionText">Pronto para registrar</small>
+              </div>
+            </div>
+            <div class="selected-point-buttons">
+              <button type="button" class="delete-point-btn" id="clearMapPointBtn">Cancelar</button>
+              <button type="button" class="primary register-here-btn" id="reportHereBtn">Registrar</button>
+            </div>
+          </div>
+
+          <div class="selected-point-action selected-segment-overlay map-bottom-action" id="selectedSegmentAction" hidden>
+            <div class="selected-point-copy">
+              <span class="selected-point-dot water"></span>
+              <div>
+                <b id="selectedSegmentActionTitle">Trecho selecionado</b>
+                <small id="selectedSegmentActionText">Pronto para registrar</small>
+              </div>
+            </div>
+            <div class="selected-point-buttons">
+              <button type="button" class="primary register-here-btn" id="reportSegmentBtn">Registrar</button>
+              <button type="button" class="segment-adjust-btn" id="adjustMapSegmentBtn">Ajustar</button>
+              <button type="button" class="delete-point-btn" id="clearMapSegmentBtn">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+          <aside class="map-side-panel" aria-label="Controles e pontos monitorados">
+            <button type="button" class="pick-point-btn" id="pickPointBtn">
+          <span class="pick-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s6-5.6 6-11a6 6 0 1 0-12 0c0 5.4 6 11 6 11Z"/>
+              <circle cx="12" cy="10" r="2.2"/>
+            </svg>
+          </span>
+          <span class="pick-copy">
+            <b id="pickPointText">Marcar ponto</b>
+          </span>
+        </button>
+            <div class="map-pick-help" id="mapPickHelp">Toque numa via para marcar. Nas avenidas, segure e arraste para delimitar um trecho.</div>
+
+        <div class="map-focus-card" id="mapFocusCard" hidden>
+          <div class="map-focus-card__top">
+            <div>
+              <p class="kicker">DETALHE DO MAPA</p>
+              <h3 id="mapFocusTitle">Ponto monitorado</h3>
+            </div>
+            <span class="mini-status" id="mapFocusStatus">Normal</span>
+          </div>
+          <p class="map-focus-card__desc" id="mapFocusDesc">Toque em um lago, avenida ou alerta para ver o detalhe.</p>
+          <div class="map-focus-photos" id="mapFocusPhotos" hidden></div>
+          <div class="map-focus-card__meta" id="mapFocusMeta">
+            <span>Sem ocorrência ativa.</span>
+          </div>
+          <div class="map-focus-card__actions">
+            <button type="button" class="text-action" id="mapFocusCloseBtn">Fechar</button>
+            <button type="button" class="secondary" id="mapFocusReportBtn">Registrar ocorrência</button>
+          </div>
+        </div>
+
+            <p class="map-note">Segure e arraste sobre uma avenida para delimitar o trecho. Fora das vias, o long press marca um ponto exato.</p>
+
+<section class="section locations-section">
+          <div class="section-head"><div><p class="kicker">LOCAIS</p><h2>Pontos monitorados</h2><small class="section-helper">Toque em um item para localizar no mapa.</small></div></div>
+          <div id="locationsList" class="locations-list"></div>
+        </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" data-page="alerts">
+        <div class="page-title">
+          <div><p class="kicker">COMUNIDADE</p><h1>Alertas e ocorrências</h1></div>
+          <span class="count" id="alertsCount">0</span>
+        </div>
+        <div class="v7-alert-tabs" role="tablist" aria-label="Monitoramento">
+          <button type="button" class="active" data-v7-alert-tab="community" role="tab" aria-selected="true">Comunidade</button>
+          <button type="button" data-v7-alert-tab="sources" role="tab" aria-selected="false">Fontes de monitoramento</button>
+        </div>
+        <div class="v7-alert-community">
+          <div class="chips" id="alertFilters">
+            <button class="selected" data-alert-filter="all">Todos</button>
+            <button data-alert-filter="attention">Atenção</button>
+            <button data-alert-filter="alert">Alerta</button>
+            <button data-alert-filter="critical">Crítico</button>
+          </div>
+          <div id="alertsPageList" class="cards"></div>
+        </div>
+        <section class="v7-sources-panel" id="v7SourcesPanel" hidden>
+          <div class="v7-sources-card">
+            <div class="v7-section-head">
+              <div><span class="v7-section-icon"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg></span><b>Fontes de monitoramento</b></div>
+            </div>
+            <div id="mobileMonitoringSources"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" data-page="profile">
+        <div class="page-title">
+          <div><p class="kicker">CADASTRO</p><h1>Meu perfil</h1></div>
+        </div>
+        <section class="profile-card" id="profileView"></section>
+
+        <section class="theme-settings-card" id="themeSettingsCard">
+          <div class="theme-settings-copy">
+            <span class="theme-settings-icon" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-contrast"/></svg></span>
+            <div><b>Aparência</b><small id="themeStatusText">Tema claro</small></div>
+          </div>
+          <button type="button" class="settings-switch" id="themeToggleMobile" role="switch" aria-checked="false" aria-label="Ativar tema escuro"><span></span></button>
+        </section>
+
+        <section class="accessibility-settings-card info-card" aria-labelledby="accessibilityTitle">
+          <b id="accessibilityTitle">Acessibilidade</b>
+          <div class="accessibility-setting"><span><strong>Modo simples</strong><small>Reduz elementos secundários da tela inicial.</small></span><button type="button" class="settings-switch" id="simpleModeToggle" role="switch" aria-checked="false" aria-label="Ativar modo simples"><span></span></button></div>
+          <div class="accessibility-setting"><span><strong>Texto maior</strong><small>Aumenta o tamanho das informações.</small></span><button type="button" class="settings-switch" id="largeTextToggle" role="switch" aria-checked="false" aria-label="Aumentar texto"><span></span></button></div>
+          <div class="accessibility-setting"><span><strong>Alto contraste</strong><small>Reforça contraste de textos, controles e status.</small></span><button type="button" class="settings-switch" id="highContrastToggle" role="switch" aria-checked="false" aria-label="Ativar alto contraste"><span></span></button></div>
+        </section>
+
+        <section class="push-settings-card" id="pushSettingsCard">
+          <div class="push-settings-top">
+            <div class="push-settings-copy">
+              <span class="push-bell" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 6.4-2.8 6.8-2.8 8.8h17.6C20.8 14.8 18 14.4 18 8Z"/><path d="M10 20h4"/></svg>
+              </span>
+              <div>
+                <b>Notificações de ocorrências</b>
+                <small id="pushStatusText">Desativadas neste aparelho</small>
+              </div>
+            </div>
+            <button type="button" class="settings-switch" id="pushToggle" role="switch" aria-checked="false" aria-label="Ativar notificações">
+              <span></span>
+            </button>
+          </div>
+
+          <div class="push-level-panel" id="pushLevelPanel" hidden>
+            <div class="push-level-title">
+              <b>Notificar a partir de</b>
+              <small>Escolha o grau mínimo que deseja receber.</small>
+            </div>
+            <div class="push-levels" id="pushLevels">
+              <button type="button" data-push-level="attention" class="selected">
+                <i class="attention"></i><span><b>Atenção</b><small>Receber todos</small></span>
+              </button>
+              <button type="button" data-push-level="alert">
+                <i class="alert"></i><span><b>Alerta</b><small>Alerta + Crítico</small></span>
+              </button>
+              <button type="button" data-push-level="critical">
+                <i class="critical"></i><span><b>Crítico</b><small>Somente críticos</small></span>
+              </button>
+            </div>
+          </div>
+
+          <p class="push-help" id="pushHelp">Ative para receber novas ocorrências mesmo quando o app estiver fechado.</p>
+        </section>
+
+        <button class="admin-entry wide" id="adminEntryBtn" hidden>
+          <span>Administração</span><small>Gerenciar moradores, ocorrências e alertas</small>
+        </button>
+        <button class="secondary wide" id="editProfileBtn">Editar cadastro</button>
+        <button class="secondary wide legacy-access-btn" id="upgradeLegacyBtn" hidden>Criar PIN para usar em outros aparelhos</button>
+        <button class="danger wide" id="logoutBtn">Sair / trocar usuário</button>
+        <section class="info-card subtle" id="backendStatusCard">
+          <b>Conexão com a comunidade</b>
+          <p id="backendStatus">Verificando conexão…</p>
+          <h3>Fontes de monitoramento</h3><div id="monitoringSources"></div>
+        </section>
+        <section class="info-card subtle" id="privacyInformation">
+          <b>Privacidade e dados</b>
+          <p>Seu número de casa/lote não é exibido nos relatos públicos da comunidade. Fotos anexadas a ocorrências podem ser visualizadas por moradores autenticados. Compartilhe imagens sem documentos, rostos ou outros dados pessoais sempre que possível.</p>
+          <p>Você pode solicitar a exclusão do acesso. A solicitação será encaminhada à administração para verificação de titularidade; esta ação não apaga sua conta automaticamente.</p>
+          <p>Denúncias sobre ocorrências podem ser enviadas pelo botão “Denunciar” em cada relato. A equipe administrativa avaliará o conteúdo.</p>
+          <button type="button" class="secondary wide" id="requestAccountDeletionBtn">Solicitar exclusão da conta</button>
+          <small id="accountDeletionStatus" aria-live="polite">Nenhuma solicitação enviada neste aparelho.</small>
+        </section>
+        <section class="info-card">
+          <b>Sobre seu acesso</b>
+          <p>O Monitora Deltaville não exige e-mail. Novos cadastros usam condomínio, casa/lote e um PIN de 6 dígitos para permitir acesso no iPhone, Android ou outro aparelho.</p>
+        </section>
+        <section class="info-card subtle">
+          <b>Segurança</b>
+          <p>Seu número de casa/lote não é exibido nas ocorrências. Os alertas comunitários não substituem orientações da Defesa Civil ou de autoridades públicas.</p>
+        </section>
+        <button class="secondary wide" id="installBtn">Instalar / adicionar à tela inicial</button>
+      </section>
+
+      <section class="page admin-page" data-page="admin">
+        <div class="admin-page-head">
+          <button type="button" class="admin-back" data-nav="profile" aria-label="Voltar ao perfil">‹</button>
+          <div><p class="eyebrow">PAINEL ADMINISTRATIVO</p><h1>Administração</h1><p class="muted">Controle interno do Monitora Deltaville.</p></div>
+          <button type="button" class="secondary admin-refresh" id="adminRefreshBtn">Atualizar</button>
+        </div>
+
+        <div class="admin-stats-grid">
+          <article><small>Moradores cadastrados</small><strong id="adminUsersCount">—</strong></article>
+          <article><small>Ocorrências ativas</small><strong id="adminActiveCount">—</strong></article>
+          <article><small>Alertas ativos</small><strong id="adminAlertsCount">—</strong></article>
+          <article><small>Resolvidas</small><strong id="adminResolvedCount">—</strong></article>
+        </div>
+
+        <div class="admin-layout">
+          <section class="admin-card admin-users-card">
+            <div class="admin-card-head"><div><small>ACESSOS</small><h2>Moradores</h2></div><span id="adminUsersBadge">0</span></div>
+            <div class="admin-list" id="adminUsersList"><p class="muted">Sem dados</p></div>
+          </section>
+
+          <section class="admin-card admin-alert-card">
+            <div class="admin-card-head"><div><small>COMUNICAÇÃO</small><h2>Publicar alerta</h2></div></div>
+            <form id="adminAlertForm" class="admin-alert-form">
+              <label>Título<input id="adminAlertTitle" maxlength="120" required placeholder="Ex.: Chuva intensa na região"></label>
+              <label>Mensagem<textarea id="adminAlertMessage" maxlength="1000" required rows="4" placeholder="Informe o que os moradores precisam saber."></textarea></label>
+              <label>Nível
+                <select id="adminAlertSeverity" required>
+                  <option value="attention">Atenção</option>
+                  <option value="alert">Alerta</option>
+                  <option value="critical">Crítico</option>
+                </select>
+              </label>
+              <button class="primary wide" type="submit">Publicar alerta oficial</button>
+            </form>
+          </section>
+
+          <section class="admin-card admin-occurrences-card">
+            <div class="admin-card-head"><div><small>MODERAÇÃO</small><h2>Ocorrências recentes</h2></div><span id="adminOccurrencesBadge">0</span></div>
+            <div class="admin-list admin-occurrences-list" id="adminOccurrencesList"><p class="muted">Sem dados</p></div>
+          </section>
+
+          <section class="admin-card admin-reports-card">
+            <div class="admin-card-head"><div><small>MODERAÇÃO</small><h2>Denúncias de ocorrências</h2></div><span id="adminReportsBadge">0</span></div>
+            <div class="admin-list" id="adminReportsList"><p class="muted">Sem dados</p></div>
+          </section>
+          <section class="admin-card admin-deletion-requests-card">
+            <div class="admin-card-head"><div><small>PRIVACIDADE</small><h2>Solicitações de exclusão</h2></div><span id="adminDeletionRequestsBadge">0</span></div>
+            <div class="admin-list" id="adminDeletionRequestsList"><p class="muted">Sem dados</p></div>
+          </section>
+          <section class="admin-card admin-alerts-list-card">
+            <div class="admin-card-head"><div><small>HISTÓRICO</small><h2>Alertas publicados</h2></div><span id="adminAlertsBadge">0</span></div>
+            <div class="admin-list" id="adminAlertsList"><p class="muted">Sem dados</p></div>
+          </section>
+          <section class="admin-card admin-community-events-card">
+            <div class="admin-card-head"><div><small>VIDA NO BAIRRO</small><h2>Publicar evento</h2></div></div>
+            <form id="adminEventForm" class="admin-event-form">
+              <label>Nome do evento<input id="adminEventTitle" maxlength="120" required placeholder="Ex.: Feira de produtores do Deltaville"></label>
+              <div class="grid2">
+                <label>Categoria<select id="adminEventCategory" required><option value="market">Feira</option><option value="music">Música</option><option value="culture">Cultura</option><option value="sports">Esporte</option><option value="community">Comunidade</option><option value="other">Outros</option></select></label>
+                <label>Local<input id="adminEventVenue" maxlength="160" required placeholder="Local ou ponto de encontro"></label>
+              </div>
+              <label>Descrição<textarea id="adminEventDescription" maxlength="1600" rows="3" required placeholder="Explique a atividade, público e informações úteis."></textarea></label>
+              <div class="grid2">
+                <label>Início<input id="adminEventStarts" type="datetime-local" required></label>
+                <label>Encerramento<input id="adminEventEnds" type="datetime-local"></label>
+              </div>
+              <div class="grid2">
+                <label>Organização<input id="adminEventOrganizer" maxlength="120" placeholder="Opcional"></label>
+                <label>Link de informações<input id="adminEventContact" type="url" placeholder="https://..."></label>
+              </div>
+              <label>Visibilidade<select id="adminEventStatus"><option value="published">Publicar agora</option><option value="draft">Salvar como rascunho</option></select></label>
+              <button class="primary wide" type="submit">Salvar evento</button>
+            </form>
+          </section>
+          <section class="admin-card admin-community-events-list-card">
+            <div class="admin-card-head"><div><small>AGENDA</small><h2>Gerenciar eventos</h2></div><span id="adminEventsBadge">0</span></div>
+            <div class="admin-list" id="adminEventsList"><p class="muted">Sem dados</p></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button data-nav="home" class="nav-item active">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1Z"/>
+          </svg>
+        </span>
+        <b>Início</b>
+      </button>
+
+      <button data-nav="map" class="nav-item">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 5.2 5-2 8 2.6 5-2v14.9l-5 2-8-2.6-5 2Z"/>
+            <path d="M8 3.2v14.9M16 5.8v14.9"/>
+            <path d="M14.3 10c0 2.2-2.3 4.8-2.3 4.8S9.7 12.2 9.7 10a2.3 2.3 0 1 1 4.6 0Z"/>
+            <circle cx="12" cy="10" r=".65" class="fill-dot"/>
+          </svg>
+        </span>
+        <b>Mapa</b>
+      </button>
+
+
+      <button id="navReport" class="report" aria-label="Registrar ocorrência">
+        <span class="report-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <b>Registrar</b>
+      </button>
+
+      <button data-nav="alerts" class="nav-item nav-alerts">
+        <span class="nav-icon alert-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.6 21 20H3Z"/>
+            <path d="M12 9v5"/>
+            <path d="M12 17.3h.01"/>
+          </svg>
+          <i class="nav-badge" id="navAlertBadge" hidden>0</i>
+        </span>
+        <b>Alertas</b>
+      </button>
+
+      <button data-nav="profile" class="nav-item">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.2"/>
+            <circle cx="12" cy="10" r="3"/>
+            <path d="M6.4 18.4c1.2-2.3 3.2-3.4 5.6-3.4s4.4 1.1 5.6 3.4"/>
+          </svg>
+        </span>
+        <b>Perfil</b>
+      </button>
+    </nav>
+  </div>
+
+  <section class="overlay" id="loading">
+    <div class="loading-card">
+      <img src="../../public/assets/brand-mark.svg" alt="">
+      <b>Monitora Deltaville</b>
+      <span>Conectando à comunidade…</span>
+      <i></i>
+    </div>
+  </section>
+
+  <section class="overlay onboarding" id="accessOverlay" hidden>
+    <div class="sheet onboarding-sheet access-sheet">
+      <img src="../../public/assets/logo-horizontal.svg" alt="Monitora Deltaville" class="logo-horizontal">
+      <div>
+        <p class="eyebrow">ACESSO DO MORADOR</p>
+        <h2 id="accessTitle">Entrar no aplicativo</h2>
+        <p class="muted" id="accessSubtitle">Sem e-mail. Use seu condomínio, casa/lote e PIN.</p>
+      </div>
+
+      <div class="access-tabs" id="accessTabs">
+        <button class="selected" type="button" data-access-mode="login">Já tenho cadastro</button>
+        <button type="button" data-access-mode="register">Sou novo</button>
+      </div>
+
+      <form id="loginForm" class="form access-panel" data-access-panel="login">
+        <label>Condomínio<select id="loginCondominium" required><option value="">Selecione</option></select></label>
+        <label>Número da casa ou lote
+          <input id="loginHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
+        </label>
+        <label>PIN de 6 dígitos
+          <div class="secure-input-wrap">
+            <input id="loginPin" class="pin-field" type="password" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" enterkeyhint="next" placeholder="••••••">
+          </div>
+        </label>
+        <p class="error" id="loginError"></p>
+        <button class="primary wide" type="submit">Entrar</button>
+        <button class="text-action" id="legacyAccessBtn" type="button">Meu cadastro foi feito antes do PIN</button>
+      </form>
+
+      <form id="registerForm" class="form access-panel" data-access-panel="register" hidden>
+        <div class="grid2">
+          <label>Nome<input id="registerFirstName" required maxlength="60" autocomplete="given-name"></label>
+          <label>Sobrenome<input id="registerLastName" required maxlength="80" autocomplete="family-name"></label>
+        </div>
+        <label>Condomínio<select id="registerCondominium" required><option value="">Selecione</option></select></label>
+        <label>Número da casa ou lote
+          <input id="registerHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
+        </label>
+        <label>Crie um PIN de 6 dígitos
+          <div class="secure-input-wrap">
+            <input id="registerPin" class="pin-field" type="password" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" enterkeyhint="next" placeholder="••••••">
+            <button type="button" class="password-eye" data-toggle-secret="registerPin" aria-label="Mostrar PIN" aria-pressed="false">
+              <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Zm9.8 3.4A3.4 3.4 0 1 0 12 8.6a3.4 3.4 0 0 0 0 6.8Z"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 22 20.7l-1.3 1.3-3.1-3.1A11.8 11.8 0 0 1 12 20C5.7 20 2.2 14 2.2 14a20 20 0 0 1 3.2-4.1L2 6.5 3.3 5.2 21 22.9 19.7 24l-2.5-2.5M8.1 12.6a3.9 3.9 0 0 0 5.3 5.3l-5.3-5.3Zm3.4-6.5L15 9.6a3.9 3.9 0 0 1 1.4 3.8l2.7 2.7A16.7 16.7 0 0 0 21.8 14S18.3 8 12 8c-.2 0-.3 0-.5.1Z"/></svg>
+            </button>
+          </div>
+        </label>
+        <label>Confirme o PIN
+          <div class="secure-input-wrap">
+            <input id="registerPin2" class="pin-field" type="password" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" enterkeyhint="next" placeholder="••••••">
+            <button type="button" class="password-eye" data-toggle-secret="registerPin2" aria-label="Mostrar PIN" aria-pressed="false">
+              <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Zm9.8 3.4A3.4 3.4 0 1 0 12 8.6a3.4 3.4 0 0 0 0 6.8Z"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 22 20.7l-1.3 1.3-3.1-3.1A11.8 11.8 0 0 1 12 20C5.7 20 2.2 14 2.2 14a20 20 0 0 1 3.2-4.1L2 6.5 3.3 5.2 21 22.9 19.7 24l-2.5-2.5M8.1 12.6a3.9 3.9 0 0 0 5.3 5.3l-5.3-5.3Zm3.4-6.5L15 9.6a3.9 3.9 0 0 1 1.4 3.8l2.7 2.7A16.7 16.7 0 0 0 21.8 14S18.3 8 12 8c-.2 0-.3 0-.5.1Z"/></svg>
+            </button>
+          </div>
+        </label>
+        <div class="notice">Cada casa/lote pode ter até 2 moradores cadastrados. Cada morador deve criar seu próprio PIN de 6 dígitos. Não use data de nascimento ou sequência como 123456.</div>
+        <p class="error" id="registerError"></p>
+        <button class="primary wide" type="submit">Criar cadastro</button>
+      </form>
+
+      <form id="legacyForm" class="form access-panel" data-access-panel="legacy" hidden>
+        <div class="legacy-note">
+          <b>Recuperar cadastro da versão anterior</b>
+          <span>Informe os mesmos dados usados no cadastro antigo e crie um PIN de 6 dígitos.</span>
+        </div>
+        <small class="legacy-admin-contact">Contato da administração: <strong>[CONTATO DA ADMINISTRAÇÃO A INFORMAR]</strong></small>
+        <div class="grid2">
+          <label>Nome<input id="legacyFirstName" required maxlength="60"></label>
+          <label>Sobrenome<input id="legacyLastName" required maxlength="80"></label>
+        </div>
+        <label>Condomínio<select id="legacyCondominium" required><option value="">Selecione</option></select></label>
+        <label>Número da casa ou lote
+          <input id="legacyHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocapitalize="characters" autocomplete="off" enterkeyhint="next" placeholder="Casa, lote ou unidade" required>
+        </label>
+        <label>Novo PIN de 6 dígitos
+          <div class="secure-input-wrap">
+            <input id="legacyPin" class="pin-field" type="password" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" enterkeyhint="next" placeholder="••••••">
+            <button type="button" class="password-eye" data-toggle-secret="legacyPin" aria-label="Mostrar PIN" aria-pressed="false">
+              <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Zm9.8 3.4A3.4 3.4 0 1 0 12 8.6a3.4 3.4 0 0 0 0 6.8Z"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 22 20.7l-1.3 1.3-3.1-3.1A11.8 11.8 0 0 1 12 20C5.7 20 2.2 14 2.2 14a20 20 0 0 1 3.2-4.1L2 6.5 3.3 5.2 21 22.9 19.7 24l-2.5-2.5M8.1 12.6a3.9 3.9 0 0 0 5.3 5.3l-5.3-5.3Zm3.4-6.5L15 9.6a3.9 3.9 0 0 1 1.4 3.8l2.7 2.7A16.7 16.7 0 0 0 21.8 14S18.3 8 12 8c-.2 0-.3 0-.5.1Z"/></svg>
+            </button>
+          </div>
+        </label>
+        <label>Confirme o PIN
+          <div class="secure-input-wrap">
+            <input id="legacyPin2" class="pin-field" type="password" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" enterkeyhint="next" placeholder="••••••">
+            <button type="button" class="password-eye" data-toggle-secret="legacyPin2" aria-label="Mostrar PIN" aria-pressed="false">
+              <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Zm9.8 3.4A3.4 3.4 0 1 0 12 8.6a3.4 3.4 0 0 0 0 6.8Z"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 22 20.7l-1.3 1.3-3.1-3.1A11.8 11.8 0 0 1 12 20C5.7 20 2.2 14 2.2 14a20 20 0 0 1 3.2-4.1L2 6.5 3.3 5.2 21 22.9 19.7 24l-2.5-2.5M8.1 12.6a3.9 3.9 0 0 0 5.3 5.3l-5.3-5.3Zm3.4-6.5L15 9.6a3.9 3.9 0 0 1 1.4 3.8l2.7 2.7A16.7 16.7 0 0 0 21.8 14S18.3 8 12 8c-.2 0-.3 0-.5.1Z"/></svg>
+            </button>
+          </div>
+        </label>
+        <p class="error" id="legacyError"></p>
+        <button class="primary wide" type="submit">Recuperar e criar PIN</button>
+        <button class="text-action" type="button" data-access-mode="login">Voltar para entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="overlay modal" id="reportModal" hidden>
+    <button class="backdrop" data-close="report" aria-label="Fechar"></button>
+    <div class="sheet report-sheet-v4">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <div>
+          <p class="kicker" id="reportKicker">NOVO REGISTRO</p>
+          <h2 id="reportTitle">Registrar ocorrência</h2>
+          <small class="report-subtitle">Descreva. O app organiza o restante para você.</small>
+        </div>
+        <button class="icon-btn" data-close="report" aria-label="Fechar"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+      </div>
+
+      <form id="reportForm" class="form report-v4">
+        <section class="smart-composer" id="smartComposer">
+          <div class="smart-composer-head">
+            <div class="smart-spark"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg></div>
+            <div>
+              <b>Assistente inteligente</b>
+              <small>Ex.: “Wilson e Beira Rio estão alagadas. Na Beira Rio não passa carro.”</small>
+            </div>
+          </div>
+          <textarea id="smartDescription" maxlength="500" rows="3" placeholder="Descreva o que está acontecendo…"></textarea>
+          <div class="smart-actions">
+            <button type="button" class="secondary smart-mic" id="smartMicBtn"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>Falar</button>
+            <button type="button" class="primary smart-analyze" id="smartAnalyzeBtn">Entender ocorrência</button>
+          </div>
+        </section>
+
+        <section class="report-photo-card" id="reportPhotoSection">
+          <div class="report-photo-head">
+            <div>
+              <b>Fotos <em>opcional</em></b>
+              <small>Até 3 fotos. O app reduz o tamanho e remove os metadados da imagem.</small>
+            </div>
+            <span id="photoCount">0/3</span>
+          </div>
+          <div class="report-photo-grid" id="reportPhotoGrid"></div>
+          <div class="report-photo-actions" id="reportPhotoActions">
+            <button type="button" class="secondary" id="takePhotoBtn"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>Tirar foto</button>
+            <button type="button" class="secondary" id="choosePhotoBtn"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>Biblioteca</button>
+          </div>
+          <input id="photoCameraInput" type="file" accept="image/*" capture="environment" hidden>
+          <input id="photoLibraryInput" type="file" accept="image/*" multiple hidden>
+        </section>
+
+        <section class="smart-result" id="smartResult" hidden>
+          <div class="smart-result-head">
+            <div>
+              <small>ENTENDI ASSIM</small>
+              <b id="smartResultTitle">Ocorrência</b>
+            </div>
+            <button type="button" class="text-action" id="smartAdjustBtn">Ajustar</button>
+          </div>
+          <div class="smart-summary-chips" id="smartSummaryChips"></div>
+          <div class="smart-locations" id="smartLocations"></div>
+        </section>
+
+        <button type="button" class="manual-toggle" id="manualReportToggle">
+          <span>Prefiro escolher manualmente</span><i><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></i>
+        </button>
+
+        <section class="manual-report" id="manualReportFields" hidden>
+          <div class="compact-block">
+            <b>O que aconteceu?</b>
+            <div class="type-chip-grid" id="typeChips">
+              <span class="type-group-title">Clima e água</span>
+              <button type="button" data-occ-type="avenue_flooding">Alagamento</button>
+              <button type="button" data-occ-type="drainage_clogged">Bueiro / drenagem</button>
+              <button type="button" data-occ-type="lakes_full">Lago cheio</button>
+              <button type="button" data-occ-type="river_level">Rio subindo</button>
+              <button type="button" data-occ-type="river_overflow">Rio transbordou</button>
+              <button type="button" data-occ-type="heavy_rain_flood_risk">Chuva forte</button>
+              <button type="button" data-occ-type="hail">Granizo</button>
+              <button type="button" data-occ-type="wind_damage">Vendaval c/ danos</button>
+              <button type="button" data-occ-type="wind_no_damage">Vendaval</button>
+
+              <span class="type-group-title">Infraestrutura e manutenção</span>
+              <button type="button" data-occ-type="public_lighting">Iluminação pública</button>
+              <button type="button" data-occ-type="tree_hazard">Árvore / galhos</button>
+              <button type="button" data-occ-type="road_damage">Buraco / pavimento</button>
+              <button type="button" data-occ-type="signage_issue">Sinalização</button>
+              <button type="button" data-occ-type="sidewalk_obstruction">Calçada / obstrução</button>
+              <button type="button" data-occ-type="power_outage">Energia / poste</button>
+              <button type="button" data-occ-type="power_failure">Falta de energia</button>
+              <button type="button" data-occ-type="water_supply">Abastecimento de água</button>
+              <button type="button" data-occ-type="water_outage">Falta de água</button>
+              <button type="button" data-occ-type="sewer_issue">Esgoto / vazamento</button>
+              <button type="button" data-occ-type="waste_accumulation">Lixo / entulho</button>
+              <button type="button" data-occ-type="infrastructure_damage">Estrutura danificada</button>
+              <button type="button" data-occ-type="other_neighborhood_issue">Outro problema</button>
+            </div>
+            <select id="occurrenceType" hidden>
+              <option value=""></option>
+              <option value="avenue_flooding">Alagamento em avenida</option>
+              <option value="drainage_clogged">Bueiro / drenagem</option>
+              <option value="lakes_full">Lagos cheios</option>
+              <option value="river_level">Nível do Rio Biguaçu</option>
+              <option value="river_overflow">Transbordamento de rio</option>
+              <option value="heavy_rain_flood_risk">Chuva intensa / risco de alagamento</option>
+              <option value="hail">Granizo</option>
+              <option value="wind_damage">Vendaval com danos</option>
+              <option value="wind_no_damage">Vendaval sem danos</option>
+              <option value="public_lighting">Iluminação pública</option>
+              <option value="tree_hazard">Árvore / galhos</option>
+              <option value="road_damage">Buraco / pavimento</option>
+              <option value="signage_issue">Sinalização</option>
+              <option value="sidewalk_obstruction">Calçada / obstrução</option>
+              <option value="power_outage">Energia / poste</option>
+              <option value="power_failure">Falta de energia</option>
+              <option value="water_supply">Abastecimento de água</option>
+              <option value="water_outage">Falta de água</option>
+              <option value="sewer_issue">Esgoto / vazamento</option>
+              <option value="waste_accumulation">Lixo / entulho</option>
+              <option value="infrastructure_damage">Estrutura danificada</option>
+              <option value="other_neighborhood_issue">Outro problema</option>
+            </select>
+          </div>
+
+          <div class="compact-block" id="locationBlock" hidden>
+            <div class="compact-title-row">
+              <b id="locationBlockTitle">Onde?</b>
+              <small id="locationBlockHelper">Você pode marcar mais de um local.</small>
+            </div>
+            <div class="location-chip-list" id="locationChips"></div>
+            <select id="locationSelect" hidden><option value=""></option></select>
+            <label id="customLocationWrap" class="field-clean" hidden>Outro local<input id="customLocation" maxlength="100" placeholder="Descreva o local"></label>
+          </div>
+
+          <div class="compact-block damage-block" id="damageBlock" hidden>
+            <div class="compact-title-row">
+              <b>Danos observados</b>
+              <small>Selecione o que aconteceu.</small>
+            </div>
+            <div class="damage-chip-list" id="damageChips">
+              <button type="button" data-damage-type="tree"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tree"/></svg>Árvore/galhos</button>
+              <button type="button" data-damage-type="roof"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-home"/></svg>Telhado/estrutura</button>
+              <button type="button" data-damage-type="power"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg>Energia/postes</button>
+              <button type="button" data-damage-type="vehicle"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-car"/></svg>Veículos</button>
+              <button type="button" data-damage-type="other"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Outros danos</button>
+            </div>
+          </div>
+
+          <div class="compact-block" id="conditionBlock" hidden>
+            <label id="avenueConditionWrap" class="field-clean">Situação da via
+              <select id="avenueCondition">
+                <option value="">Selecionar</option>
+                <option value="water_accumulating">Água acumulando</option>
+                <option value="flooding">Alagamento</option>
+                <option value="partially_blocked">Via parcialmente bloqueada</option>
+                <option value="impassable">Via intransitável</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="compact-block">
+            <b>Gravidade</b>
+            <div class="severity severity-v4">
+              <label class="sev attention"><input type="radio" name="severity" value="attention" checked><span>Atenção</span></label>
+              <label class="sev alert"><input type="radio" name="severity" value="alert"><span>Alerta</span></label>
+              <label class="sev critical"><input type="radio" name="severity" value="critical"><span>Crítico</span></label>
+            </div>
+          </div>
+
+          <div class="compact-block map-tools-v4" id="mapToolsBlock">
+            <div class="compact-title-row">
+              <b>Mapa <em>opcional</em></b>
+              <small id="multiPointSummary">Nenhum ponto exato marcado.</small>
+            </div>
+            <div class="map-tool-actions">
+              <button type="button" class="secondary" id="goPickPointBtn"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Marcar pontos</button>
+              <button type="button" class="secondary" id="segmentPickBtn" hidden><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrows-h"/></svg>Delimitar trecho</button>
+            </div>
+            <button type="button" class="text-action" id="clearReportPointBtn" hidden>Limpar pontos</button>
+            <button type="button" class="text-action" id="clearSegmentBtn" hidden>Limpar trecho</button>
+          </div>
+
+          <label class="field-clean note-v4">Observação <em>opcional</em>
+            <textarea id="notes" maxlength="500" rows="2" placeholder="Só se houver algo importante a acrescentar"></textarea>
+          </label>
+        </section>
+
+        <div class="publish-summary" id="publishSummary" hidden></div>
+        <p class="error" id="reportError"></p>
+        <button class="primary wide publish-v4" type="submit" id="submitReport" disabled>Publicar</button>
+        <button class="delete-occurrence-btn wide" type="button" id="deleteOccurrenceBtn" hidden>Apagar ocorrência</button>
+        <p class="report-expiry-v4">O registro fica ativo por até 24 h ou até ser apagado.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="overlay modal" id="occurrenceReportModal" hidden>
+    <button class="backdrop" data-close="occurrence-report" aria-label="Fechar"></button>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="sheet-head"><div><p class="kicker">SEGURANÇA DA COMUNIDADE</p><h2>Denunciar ocorrência</h2><small>Use para sinalizar conteúdo incorreto, abusivo ou que exponha dados pessoais.</small></div><button class="icon-btn" data-close="occurrence-report" aria-label="Fechar">×</button></div>
+      <form id="occurrenceReportForm" class="form">
+        <input id="reportedOccurrenceId" type="hidden">
+        <label>Motivo<select id="occurrenceReportReason" required><option value="incorrect">Informação incorreta</option><option value="privacy">Exposição de dados pessoais</option><option value="abuse">Conteúdo abusivo</option><option value="duplicate">Relato duplicado</option><option value="other">Outro motivo</option></select></label>
+        <label>Detalhes <em>opcional</em><textarea id="occurrenceReportDescription" maxlength="500" rows="3" placeholder="Explique o motivo da denúncia."></textarea></label>
+        <p class="error" id="occurrenceReportError"></p>
+        <button type="submit" class="primary wide">Enviar denúncia</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="overlay modal" id="profileModal" hidden>
+    <button class="backdrop" data-close="profile" aria-label="Fechar"></button>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="sheet-head"><div><p class="kicker">PERFIL</p><h2>Editar cadastro</h2></div><button class="icon-btn" data-close="profile" aria-label="Fechar"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
+      <form id="editProfileForm" class="form">
+        <div class="grid2"><label>Nome<input id="editFirstName" required maxlength="60"></label><label>Sobrenome<input id="editLastName" required maxlength="80"></label></div>
+        <label>Condomínio<select id="editCondominium" disabled aria-disabled="true"></select></label>
+        <label>Casa ou lote
+          <input id="editHouseLot" class="numeric-field" type="text" inputmode="text" maxlength="40" autocomplete="off" placeholder="Casa, lote ou unidade" disabled aria-disabled="true">
+        </label>
+        <p class="muted profile-unit-help">A alteração de condomínio ou unidade precisa ser feita pela administração para preservar seu acesso.</p>
+        <p class="error" id="editProfileError"></p>
+        <button class="primary wide" type="submit">Salvar alterações</button>
+      </form>
+    </div>
+  </section>
+
+
+  <section class="overlay photo-viewer" id="photoViewer" hidden>
+    <button type="button" class="photo-viewer-backdrop" id="photoViewerClose" aria-label="Fechar foto"></button>
+    <div class="photo-viewer-stage">
+      <button type="button" class="photo-viewer-x" id="photoViewerX" aria-label="Fechar">×</button>
+      <img id="photoViewerImage" alt="Foto da ocorrência">
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <script src="../../public/river.js?v=748"></script>
+<script src="../../public/v9-experience.js?v=1"></script>
+<script src="../../public/v10-command-center.js?v=1"></script>
+<script src="../../public/accessibility.js?v=1"></script>
+<div style="max-width:760px;margin:12px auto;padding:0 14px 110px"><button id="demoStaleToggle" type="button" style="width:100%;min-height:44px;border:1px solid #8ca8c4;border-radius:12px;background:#eaf2fb;color:#12385f;font-weight:700">Simular leitura com mais de 1 hora</button><p style="font:12px/1.5 system-ui;color:#64748b;margin:8px 2px">Os valores acima são inteiramente fictícios. Use o botão para conferir o estado “Sem dados atuais”. A página não carrega o SDK nem executa chamadas ao Supabase.</p></div>
+<script>
+"use strict";
+let state={defesacivilStations:[
+ {name:"Biguaçu · DEMONSTRAÇÃO",code:"DCSC-DEMO-01",measured_at:new Date().toISOString(),position:{bacia:"Bacia fictícia do Rio Biguaçu",regiao:"Grande Florianópolis"},valid:true,river_level:{value:1.42},rainfall:{h1:{value:0.8},h3:{value:2.4},h6:{value:4.1},h24:{value:12.6},h48:{value:18.9},h168:{value:31.2}},temperature:{value:26.4},humidity:{value:78},pressure:{value:1012.4},wind_mean:{value:9.8},wind_max:{value:18.2}},
+ {name:"Antônio Carlos · DEMONSTRAÇÃO",code:"DCSC-DEMO-02",measured_at:new Date().toISOString(),position:{bacia:"Bacia fictícia do Rio Biguaçu",regiao:"Grande Florianópolis"},valid:true,river_level:{value:0.86},rainfall:{h1:{value:0.2},h3:{value:1.1},h6:{value:2.8},h24:{value:8.3},h48:{value:14.7},h168:{value:26.5}},temperature:{value:25.8},humidity:{value:81},pressure:{value:1011.9},wind_mean:{value:7.4},wind_max:{value:14.6}}
+]};
+function renderDemoStations(){renderDefesaCivilStations();}
+document.addEventListener("DOMContentLoaded",()=>{
+ renderDemoStations();
+ const stale=document.getElementById("demoStaleToggle");
+ if(stale)stale.addEventListener("click",()=>{
+  state.defesacivilStations=state.defesacivilStations.map(st=>({...st,measured_at:new Date(Date.now()-2*60*60*1000).toISOString()}));
+  renderDemoStations();
+  stale.textContent="Leituras simuladas com mais de 1 hora";
+ });
+});
+</script>
+</body>
+</html>
