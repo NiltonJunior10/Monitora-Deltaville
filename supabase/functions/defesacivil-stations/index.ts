@@ -5,10 +5,13 @@ const cors={
   "Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods":"GET, OPTIONS"
 };
-const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+const json=(body:unknown,status=200,cacheSeconds=0)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":cacheSeconds>0?`private, max-age=${cacheSeconds}`:"no-store"}});
 const pageUrl="https://monitoramento.defesacivil.sc.gov.br/mapa";
 const graphqlUrl="https://monitoramento.defesacivil.sc.gov.br/graphql";
 const stationIds=new Set(["DCSC-00057","DCSC-00155"]);
+const CACHE_TTL_MS=10*60*1000;
+let cachedPayload:unknown=null;
+let cachedAt=0;
 
 function extractOperation(source:string,name:string){
   const start=source.indexOf("query "+name);
@@ -61,6 +64,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
   if(req.method!=="GET")return json({error:"METHOD_NOT_ALLOWED"},405);
   try{
+    if(cachedPayload&&Date.now()-cachedAt<CACHE_TTL_MS)return json(cachedPayload,200,600);
     const official=await officialQuery();
     if(official.status===403)return json({error:"DEFESA_CIVIL_FORBIDDEN",source_status:403},403);
     if(!official.query)return json({error:"DEFESA_CIVIL_QUERY_UNAVAILABLE"},502);
@@ -87,7 +91,7 @@ Deno.serve(async(req:Request)=>{
         river_name:d.rio?.rio_nome?.value??null,
         river_level:metric(d.rio?.rio_nivel),
         river_trend:metric(d.rio?.rio_nivel_tendencia),
-        rainfall:{h1:metric(rain.h001),h3:metric(rain.h003),h6:metric(rain.h006),h24:metric(rain.h024),h168:metric(rain.h168)},
+        rainfall:{h1:metric(rain.h001),h3:metric(rain.h003),h6:metric(rain.h006),h24:metric(rain.h024),h48:metric(rain.h048),h168:metric(rain.h168)},
         temperature:metric(d.temperatura?.atual),
         humidity:metric(d.umidade?.atual),
         pressure:metric(d.pressaoatmos?.atual),
@@ -96,7 +100,9 @@ Deno.serve(async(req:Request)=>{
         valid:d.rio?.homologacao?.relacao?.valido?.value??null
       };
     });
-    return json({source:"Defesa Civil de Santa Catarina",source_url:pageUrl,fetched_at:new Date().toISOString(),stations});
+    const payload={source:"Defesa Civil de Santa Catarina",source_url:pageUrl,fetched_at:new Date().toISOString(),stations};
+    cachedPayload=payload;cachedAt=Date.now();
+    return json(payload,200,600);
   }catch(error){
     console.error("defesacivil-stations",error instanceof Error?error.message:String(error));
     return json({error:"DEFESA_CIVIL_UNAVAILABLE"},502);
