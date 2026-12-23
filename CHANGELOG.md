@@ -297,3 +297,11 @@ As bibliotecas externas permanecem em URLs versionadas porque o ambiente recusou
 - Melhorias de foco visível, `aria-current`, atalho para pular ao conteúdo e respeito a `prefers-reduced-motion`.
 - Atualização do cache PWA e inclusão de testes de regressão v10.
 - Preservação dos IDs e fluxos de negócio existentes para reduzir riscos de regressão.
+
+## v10.1.0 — 2026-12-22
+
+- Home reorganizada para priorizar prevenção de alagamentos: clima, Rio Biguaçu e relatos ativos em primeiro plano.
+- Ações rápidas para abrir o mapa, informar uma situação e consultar alertas.
+- Removidos painéis de situação e atalhos duplicados da página inicial.
+- Situação renomeada para deixar explícito que representa os relatos comunitários, não uma garantia de segurança hidrológica.
+- Aviso contextual no painel do Rio Biguaçu quando não há medição oficial válida.
