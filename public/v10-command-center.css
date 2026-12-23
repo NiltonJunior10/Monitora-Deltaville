@@ -241,3 +241,23 @@ html[data-theme="dark"] .bottom-nav .nav-item.active{background:#1b3650!importan
 
 .m10-skip-link{position:fixed;z-index:5000;left:14px;top:12px;transform:translateY(-160%);padding:11px 15px;border-radius:11px;background:#fff;color:#123e70;font-size:12px;font-weight:850;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .m10-skip-link:focus{transform:translateY(0);outline:3px solid #39b9c8!important;outline-offset:3px}
+
+/* v10.1 — prioritize prevention, location and resident action */
+.m11-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 3px}
+.m11-quick-actions button{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;text-align:left;min-width:0;padding:12px 14px;border:1px solid var(--m10-line);border-radius:15px;background:var(--m10-paper);color:var(--m10-ink);box-shadow:var(--m10-shadow);transition:transform .18s,border-color .18s}
+.m11-quick-actions button:hover{transform:translateY(-2px);border-color:var(--m10-cyan)}
+.m11-quick-actions button>span{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#eaf3fb;color:#1559b7;font-size:22px;font-weight:800}
+.m11-quick-actions button:nth-child(2)>span{background:#1559b7;color:white}
+.m11-quick-actions button b{font-size:11px;font-weight:850;line-height:1.25}
+.m11-quick-actions button small{font-size:9px;color:var(--m10-muted);line-height:1.3;margin-top:3px}
+.m11-river-caution{margin:5px 0 0;color:var(--m10-muted);font-size:10px;line-height:1.45;max-width:440px}
+.page[data-page="home"]>.status-card,.page[data-page="home"]>.desktop-kpi-row,.page[data-page="home"]>.desktop-river-summary,#homeReport{display:none!important}
+.v8-status-copy small{font-size:9px}
+@media(max-width:600px){
+ .m11-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .m11-quick-actions button{grid-template-columns:1fr;grid-template-rows:30px auto auto;gap:5px;padding:10px 9px;border-radius:13px}
+ .m11-quick-actions button>span{grid-row:auto;width:29px;height:29px;border-radius:9px;font-size:18px}
+ .m11-quick-actions button b{font-size:9px}
+ .m11-quick-actions button small{font-size:8px}
+ .m11-river-caution{font-size:9px}
+}
