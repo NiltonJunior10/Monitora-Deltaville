@@ -27,6 +27,14 @@ for(const u of scripts){
   if(x.status===403){console.log("RESULT STOP_403 — nenhuma estação será integrada.");process.exit(0);}
   if(!x.ok)continue;
   const source=await x.text();
+  for(const term of ["°C","km/h","hPa","mm","m/s","%"]){
+   const at=source.indexOf(term);
+   if(at>=0)console.log("UI_UNIT_CONTEXT",term,safe(source.slice(Math.max(0,at-180),at+180)));
+  }
+  for(const term of ["Temperatura","Umidade","Pressão","Vento"]){
+   const at=source.indexOf(term);
+   if(at>=0)console.log("UI_LABEL_CONTEXT",term,safe(source.slice(Math.max(0,at-160),at+240)));
+  }
   const found=extractOperation(source,"Tags_data");
   if(found&&!query){query=found;console.log("GRAPHQL_QUERY",safe(found));}
   const candidates=[...source.matchAll(/["'`](https?:\/\/[^"'` ]+|\/[^"'` ]*graphql[^"'` ]*)["'`]/gi)].map(m=>m[1]);
