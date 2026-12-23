@@ -73,7 +73,9 @@ test('accessibility controls and assets are wired into the PWA shell',()=>{
 });
 
 test('mobile nav keeps report action centered with color-coded alert states',()=>{
- const nav=html.match(/<nav class="bottom-nav"[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ const navStart=html.indexOf('<nav class="bottom-nav"');
+ const navEnd=html.indexOf('</nav>',navStart);
+ const nav=navStart>=0&&navEnd>=0?html.slice(navStart,navEnd+6):'';
  assert.match(css,/grid-template-columns:repeat\\(5,minmax\\(0,1fr\\)\\)!important/);
  assert.match(css,/bottom-nav #navReport/);assert.match(css,/justify-self:center/);
  for(const state of ['normal','attention','alert','critical','unknown'])assert.ok(css.includes('data-state="'+state+'"'));
