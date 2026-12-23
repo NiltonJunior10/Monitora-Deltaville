@@ -29,6 +29,7 @@ test('v10 includes responsive layout, risk states, and reduced-motion support',(
 
 test('home prioritizes climate incidents, river monitoring, and one report action',()=>{
  assert.match(html,/m12-climate-events/);
+ assert.match(html,/Eventos climáticos/);
  assert.match(html,/m12-river-panel/);
  assert.doesNotMatch(html,/m11-quick-actions/);
  assert.match(html,/id="navReport"/);
@@ -38,4 +39,7 @@ test('home prioritizes climate incidents, river monitoring, and one report actio
  const river=fs.readFileSync(path.join(root,'public/river.js'),'utf8');
  assert.match(river,/currentReading=latest && !latest\.stale && connection==="ok"/);
  assert.match(river,/A leitura não é considerada atual/);
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ assert.match(app,/const climateTypes=new Set/);
+ assert.match(app,/Nenhum evento climático ativo/);
 });
