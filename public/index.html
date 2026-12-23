@@ -17,16 +17,17 @@
 
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=757">
+  <link rel="stylesheet" href="styles.css?v=758">
   <link rel="stylesheet" href="stability.css?v=757">
   <link rel="stylesheet" href="apple-ui.css?v=757">
   <link rel="stylesheet" href="v6.css?v=704">
-  <link rel="stylesheet" href="v8.css?v=769">
+  <link rel="stylesheet" href="v8.css?v=772">
   <link rel="stylesheet" href="river-desktop.css?v=720">
   <link rel="stylesheet" href="sidebar-desktop.css?v=758">
   <link rel="stylesheet" href="redesign.css?v=3">
   <link rel="stylesheet" href="v9-experience.css?v=1">
-  <link rel="stylesheet" href="v10-command-center.css?v=5">
+  <link rel="stylesheet" href="v10-command-center.css?v=7">
+  <link rel="stylesheet" href="accessibility.css?v=1">
   <script src="theme-init.js?v=702"></script>
   <title>Monitora Deltaville</title>
 </head>
@@ -112,14 +113,14 @@
         </div>
         <p>Juntos por um<br><strong>Deltaville mais seguro</strong><br>e bem cuidado.</p>
         <span class="desktop-community-accent" aria-hidden="true"></span>
-        <small>Monitora Deltaville<br>v10.4.0</small>
+        <small>Monitora Deltaville<br>v10.7.0</small>
       </div>
     </aside>
     <header class="topbar">
       <div class="desktop-greeting">
         <p>MONITORA DELTAVILLE</p>
         <h1 id="desktopHelloTitle">Olá</h1>
-        <span id="desktopResidentLine">Carregando seu cadastro…</span>
+        <span id="desktopResidentLine">Sem dados</span>
       </div>
 
       <button class="brand" data-nav="home" aria-label="Ir para o início">
@@ -237,10 +238,19 @@
           <div>
             <p class="eyebrow">MONITORA DELTAVILLE</p>
             <h1 id="helloTitle">Olá</h1>
-            <p id="residentLine" class="muted">Carregando seu cadastro…</p>
+            <p id="residentLine" class="muted">Sem dados</p>
           </div>
           <span class="status-pill normal" id="overallPill"><i class="v8-dot"></i>Normal</span>
         </div>
+
+        <section class="emergency-contacts" aria-labelledby="emergencyContactsTitle">
+          <div class="emergency-contacts-copy">
+            <strong id="emergencyContactsTitle">Emergência</strong>
+            <span>Em situação de risco imediato, ligue para os serviços oficiais.</span>
+          </div>
+          <a class="emergency-contact-link" href="tel:199" aria-label="Ligar para a Defesa Civil, 199"><b>199</b><span>Defesa Civil</span></a>
+          <a class="emergency-contact-link" href="tel:193" aria-label="Ligar para os Bombeiros, 193"><b>193</b><span>Bombeiros</span></a>
+        </section>
 
         <section class="v7-mobile-dashboard" aria-label="Painel do Deltaville">
           <div class="v7-context-row">
@@ -256,7 +266,7 @@
               <span class="v8-status-icon" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" focusable="false"><use href="#i-shield-check"/></svg></span>
               <div class="v8-status-copy" aria-live="polite">
                 <small>Situação dos relatos da comunidade</small>
-                <strong id="v8StatusTitle">Verificando dados</strong>
+                <strong id="v8StatusTitle">Sem dados</strong>
                 <span id="v8StatusReason">Consultando relatos da comunidade.</span>
               </div>
             </div>
@@ -278,17 +288,6 @@
               <span class="v7-card-chevron"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
             </button>
 
-            <button type="button" class="v7-summary-card river" data-v7-river-details aria-expanded="false">
-              <span class="v7-summary-icon blue" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M3 7c2.1 0 2.1-1.8 4.2-1.8S9.3 7 11.4 7s2.1-1.8 4.2-1.8S17.7 7 21 7"/><path d="M3 12c2.1 0 2.1-1.8 4.2-1.8s2.1 1.8 4.2 1.8 2.1-1.8 4.2-1.8 2.1 1.8 5.4 1.8"/><path d="M3 17c2.1 0 2.1-1.8 4.2-1.8s2.1 1.8 4.2 1.8 2.1-1.8 4.2-1.8 2.1 1.8 5.4 1.8"/></svg>
-              </span>
-              <span class="v7-summary-copy">
-                <small>Nível do Rio Biguaçu</small>
-                <strong id="v7RiverLevel">—</strong>
-                <span class="v7-status-line"><i id="v7RiverDot"></i><span id="v7RiverStatus">Aguardando dados</span></span>
-              </span>
-              <span class="v7-card-chevron"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
-            </button>
 
             <button type="button" class="v7-summary-card reports" data-nav="reports">
               <span class="v7-summary-icon blue" aria-hidden="true">
@@ -412,7 +411,7 @@
         <section class="status-card">
           <div>
             <span class="label">Situação da comunidade</span>
-            <strong id="overallStatus">Verificando dados</strong>
+            <strong id="overallStatus">Sem dados</strong>
             <small id="statusReason">Consultando relatos da comunidade.</small>
           </div>
           <div class="status-stats">
@@ -453,7 +452,7 @@
             <aside class="river-level-primary">
               <div class="river-primary-reading">
                 <strong id="riverLevelValue">—</strong>
-                <span class="river-trend unknown" id="riverTrend">Aguardando dados</span>
+                <span class="river-trend unknown" id="riverTrend">Sem dados</span>
               </div>
               <div class="river-primary-variation">
                 <span>Variação em 1 hora</span>
@@ -461,7 +460,7 @@
               </div>
               <div class="river-primary-updated">
                 <span>Última medição</span>
-                <small id="riverUpdated">Aguardando dados.</small>
+                <small id="riverUpdated">Sem dados</small>
               </div>
             </aside>
 
@@ -515,6 +514,7 @@
             <span class="river-freshness-wrap"><i aria-hidden="true">◷</i><span id="riverFreshness">Nenhuma medição armazenada.</span></span>
             <span>Fontes: <a href="https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/" target="_blank" rel="noopener noreferrer">EPAGRI/CIRAM</a> · <a href="https://monitoramento.defesacivil.sc.gov.br/mapa" target="_blank" rel="noopener noreferrer">Defesa Civil</a></span>
           </div>
+          <div id="defesacivilStations" class="defesacivil-stations" aria-live="polite"><p class="defesacivil-empty">Consultando estações oficiais…</p></div>
         </section>
 
         <section class="desktop-kpi-row" aria-label="Resumo da comunidade">
@@ -522,7 +522,7 @@
             <span class="desktop-kpi-shield" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg></span>
             <div>
               <small>Situação da comunidade</small>
-              <strong id="desktopOverallStatus">Verificando dados</strong>
+              <strong id="desktopOverallStatus">Sem dados</strong>
               <p id="desktopStatusReason">Consultando relatos da comunidade.</p>
             </div>
             <span class="desktop-kpi-action">Ver avisos <svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></span>
@@ -536,40 +536,6 @@
           </button>
         </section>
 
-        <button type="button" class="desktop-river-summary" id="desktopRiverSummary" aria-expanded="false" aria-controls="riverLevelCard">
-          <span class="desktop-river-icon" aria-hidden="true">
-            <svg class="ui-i" viewBox="0 0 24 24" focusable="false"><use href="#i-waves3"/></svg>
-          </span>
-          <span class="desktop-river-summary-copy">
-            <span class="desktop-river-titleline">
-              <small>Nível do Rio Biguaçu</small>
-              <span class="desktop-river-status updated" id="desktopRiverStatus">Última atualização: —</span>
-            </span>
-            <span class="desktop-river-mainline">
-              <strong id="desktopRiverLevel">—</strong>
-              <span class="desktop-river-delta" id="desktopRiverDelta">Aguardando dados</span>
-            </span>
-            <span class="desktop-river-scale" aria-hidden="true">
-              <i class="desktop-river-scale-fill"></i>
-              <b id="desktopRiverScaleMarker"></b>
-            </span>
-            <span class="desktop-river-scale-labels" aria-hidden="true">
-              <i class="scale-start" style="--x:0%">0</i>
-              <i class="normal-start" style="--x:14%">0,7</i>
-              <i class="normal-end" style="--x:20%">1,0</i>
-              <i style="--x:40%">2</i>
-              <i style="--x:60%">3</i>
-              <i class="critical-mark" style="--x:80%">4 m</i>
-              <i class="scale-end" style="--x:100%">5 m</i>
-            </span>
-            <span class="desktop-river-footline">
-              <span id="desktopRiverUpdated">Última medição: —</span>
-            </span>
-          </span>
-          <span class="desktop-river-chevron" aria-hidden="true">
-            <svg class="ui-i" viewBox="0 0 24 24" focusable="false"><use href="#i-chevron-right"/></svg>
-          </span>
-        </button>
 
         <button class="primary wide" id="homeReport">
           <span class="home-report-plus" aria-hidden="true"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span>
@@ -586,6 +552,7 @@
           </div>
           <div class="home-map-shell">
             <div id="homeMap" class="map map-preview" aria-label="Prévia interativa do mapa do Deltaville"></div>
+            <p id="mapUnavailableNotice" class="map-note" hidden>Mapa indisponível neste aparelho. Tente novamente com conexão e os recursos de mapa carregados.</p>
             <div class="home-map-hint">Arraste para explorar • toque para abrir</div>
           </div>
           <div class="map-legend-card">
@@ -637,7 +604,7 @@
           <button type="button" class="community-text-link" data-nav="events">Ver agenda <span aria-hidden="true">→</span></button>
         </div>
         <div id="homeEventsList" class="community-events-preview-list" aria-live="polite">
-          <div class="community-events-empty compact-empty"><b>Carregando agenda</b><span>Buscando as próximas atividades.</span></div>
+          <div class="community-events-empty compact-empty"><b>Sem dados</b><span>Buscando as próximas atividades.</span></div>
         </div>
       </section>
       </section>
@@ -661,6 +628,10 @@
           </div>
           <div id="reportsTypeList" class="reports-type-list"></div>
         </section>
+        <section class="reports-panel">
+          <div class="section-head"><div><p class="kicker">POR VIA</p><h2>Histórico por via</h2><small class="muted">Contagem dos registros disponíveis no histórico carregado.</small></div></div>
+          <div id="reportsRoadHistory" class="reports-type-list"></div>
+        </section>
       </section>
 
       <section class="page community-events-page" data-page="events">
@@ -678,7 +649,7 @@
           <button type="button" data-event-filter="other" aria-pressed="false">Outros</button>
         </div>
         <div id="eventsList" class="community-events-list" aria-live="polite">
-          <div class="community-events-empty"><b>Carregando agenda</b><span>Buscando atividades confirmadas para o bairro.</span></div>
+          <div class="community-events-empty"><b>Sem dados</b><span>Buscando atividades confirmadas para o bairro.</span></div>
         </div>
         <p class="community-events-footnote">Os eventos são publicados pela administração do Monitora. Confirme detalhes e possíveis alterações com a organização responsável.</p>
       </section>
@@ -844,6 +815,13 @@
           <button type="button" class="settings-switch" id="themeToggleMobile" role="switch" aria-checked="false" aria-label="Ativar tema escuro"><span></span></button>
         </section>
 
+        <section class="accessibility-settings-card info-card" aria-labelledby="accessibilityTitle">
+          <b id="accessibilityTitle">Acessibilidade</b>
+          <div class="accessibility-setting"><span><strong>Modo simples</strong><small>Reduz elementos secundários da tela inicial.</small></span><button type="button" class="settings-switch" id="simpleModeToggle" role="switch" aria-checked="false" aria-label="Ativar modo simples"><span></span></button></div>
+          <div class="accessibility-setting"><span><strong>Texto maior</strong><small>Aumenta o tamanho das informações.</small></span><button type="button" class="settings-switch" id="largeTextToggle" role="switch" aria-checked="false" aria-label="Aumentar texto"><span></span></button></div>
+          <div class="accessibility-setting"><span><strong>Alto contraste</strong><small>Reforça contraste de textos, controles e status.</small></span><button type="button" class="settings-switch" id="highContrastToggle" role="switch" aria-checked="false" aria-label="Ativar alto contraste"><span></span></button></div>
+        </section>
+
         <section class="push-settings-card" id="pushSettingsCard">
           <div class="push-settings-top">
             <div class="push-settings-copy">
@@ -892,6 +870,14 @@
           <p id="backendStatus">Verificando conexão…</p>
           <h3>Fontes de monitoramento</h3><div id="monitoringSources"></div>
         </section>
+        <section class="info-card subtle" id="privacyInformation">
+          <b>Privacidade e dados</b>
+          <p>Seu número de casa/lote não é exibido nos relatos públicos da comunidade. Fotos anexadas a ocorrências podem ser visualizadas por moradores autenticados. Compartilhe imagens sem documentos, rostos ou outros dados pessoais sempre que possível.</p>
+          <p>Você pode solicitar a exclusão do acesso. A solicitação será encaminhada à administração para verificação de titularidade; esta ação não apaga sua conta automaticamente.</p>
+          <p>Denúncias sobre ocorrências podem ser enviadas pelo botão “Denunciar” em cada relato. A equipe administrativa avaliará o conteúdo.</p>
+          <button type="button" class="secondary wide" id="requestAccountDeletionBtn">Solicitar exclusão da conta</button>
+          <small id="accountDeletionStatus" aria-live="polite">Nenhuma solicitação enviada neste aparelho.</small>
+        </section>
         <section class="info-card">
           <b>Sobre seu acesso</b>
           <p>O Monitora Deltaville não exige e-mail. Novos cadastros usam condomínio, casa/lote e um PIN de 6 dígitos para permitir acesso no iPhone, Android ou outro aparelho.</p>
@@ -920,7 +906,7 @@
         <div class="admin-layout">
           <section class="admin-card admin-users-card">
             <div class="admin-card-head"><div><small>ACESSOS</small><h2>Moradores</h2></div><span id="adminUsersBadge">0</span></div>
-            <div class="admin-list" id="adminUsersList"><p class="muted">Carregando moradores…</p></div>
+            <div class="admin-list" id="adminUsersList"><p class="muted">Sem dados</p></div>
           </section>
 
           <section class="admin-card admin-alert-card">
@@ -941,12 +927,20 @@
 
           <section class="admin-card admin-occurrences-card">
             <div class="admin-card-head"><div><small>MODERAÇÃO</small><h2>Ocorrências recentes</h2></div><span id="adminOccurrencesBadge">0</span></div>
-            <div class="admin-list admin-occurrences-list" id="adminOccurrencesList"><p class="muted">Carregando ocorrências…</p></div>
+            <div class="admin-list admin-occurrences-list" id="adminOccurrencesList"><p class="muted">Sem dados</p></div>
           </section>
 
+          <section class="admin-card admin-reports-card">
+            <div class="admin-card-head"><div><small>MODERAÇÃO</small><h2>Denúncias de ocorrências</h2></div><span id="adminReportsBadge">0</span></div>
+            <div class="admin-list" id="adminReportsList"><p class="muted">Sem dados</p></div>
+          </section>
+          <section class="admin-card admin-deletion-requests-card">
+            <div class="admin-card-head"><div><small>PRIVACIDADE</small><h2>Solicitações de exclusão</h2></div><span id="adminDeletionRequestsBadge">0</span></div>
+            <div class="admin-list" id="adminDeletionRequestsList"><p class="muted">Sem dados</p></div>
+          </section>
           <section class="admin-card admin-alerts-list-card">
             <div class="admin-card-head"><div><small>HISTÓRICO</small><h2>Alertas publicados</h2></div><span id="adminAlertsBadge">0</span></div>
-            <div class="admin-list" id="adminAlertsList"><p class="muted">Carregando alertas…</p></div>
+            <div class="admin-list" id="adminAlertsList"><p class="muted">Sem dados</p></div>
           </section>
           <section class="admin-card admin-community-events-card">
             <div class="admin-card-head"><div><small>VIDA NO BAIRRO</small><h2>Publicar evento</h2></div></div>
@@ -971,7 +965,7 @@
           </section>
           <section class="admin-card admin-community-events-list-card">
             <div class="admin-card-head"><div><small>AGENDA</small><h2>Gerenciar eventos</h2></div><span id="adminEventsBadge">0</span></div>
-            <div class="admin-list" id="adminEventsList"><p class="muted">Carregando eventos…</p></div>
+            <div class="admin-list" id="adminEventsList"><p class="muted">Sem dados</p></div>
           </section>
         </div>
       </section>
@@ -999,7 +993,6 @@
         <b>Mapa</b>
       </button>
 
-      <button data-nav="events" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h7"/></svg></span><b>Eventos</b></button>
 
       <button id="navReport" class="report" aria-label="Registrar ocorrência">
         <span class="report-icon">
@@ -1066,10 +1059,6 @@
         <label>PIN de 6 dígitos
           <div class="secure-input-wrap">
             <input id="loginPin" class="pin-field" type="password" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" enterkeyhint="next" placeholder="••••••">
-            <button type="button" class="password-eye" data-toggle-secret="loginPin" aria-label="Mostrar PIN" aria-pressed="false">
-              <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Zm9.8 3.4A3.4 3.4 0 1 0 12 8.6a3.4 3.4 0 0 0 0 6.8Z"/></svg>
-              <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 22 20.7l-1.3 1.3-3.1-3.1A11.8 11.8 0 0 1 12 20C5.7 20 2.2 14 2.2 14a20 20 0 0 1 3.2-4.1L2 6.5 3.3 5.2 21 22.9 19.7 24l-2.5-2.5M8.1 12.6a3.9 3.9 0 0 0 5.3 5.3l-5.3-5.3Zm3.4-6.5L15 9.6a3.9 3.9 0 0 1 1.4 3.8l2.7 2.7A16.7 16.7 0 0 0 21.8 14S18.3 8 12 8c-.2 0-.3 0-.5.1Z"/></svg>
-            </button>
           </div>
         </label>
         <p class="error" id="loginError"></p>
@@ -1114,6 +1103,7 @@
           <b>Recuperar cadastro da versão anterior</b>
           <span>Informe os mesmos dados usados no cadastro antigo e crie um PIN de 6 dígitos.</span>
         </div>
+        <small class="legacy-admin-contact">Contato da administração: <strong>[CONTATO DA ADMINISTRAÇÃO A INFORMAR]</strong></small>
         <div class="grid2">
           <label>Nome<input id="legacyFirstName" required maxlength="60"></label>
           <label>Sobrenome<input id="legacyLastName" required maxlength="80"></label>
@@ -1338,6 +1328,21 @@
     </div>
   </section>
 
+  <section class="overlay modal" id="occurrenceReportModal" hidden>
+    <button class="backdrop" data-close="occurrence-report" aria-label="Fechar"></button>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="sheet-head"><div><p class="kicker">SEGURANÇA DA COMUNIDADE</p><h2>Denunciar ocorrência</h2><small>Use para sinalizar conteúdo incorreto, abusivo ou que exponha dados pessoais.</small></div><button class="icon-btn" data-close="occurrence-report" aria-label="Fechar">×</button></div>
+      <form id="occurrenceReportForm" class="form">
+        <input id="reportedOccurrenceId" type="hidden">
+        <label>Motivo<select id="occurrenceReportReason" required><option value="incorrect">Informação incorreta</option><option value="privacy">Exposição de dados pessoais</option><option value="abuse">Conteúdo abusivo</option><option value="duplicate">Relato duplicado</option><option value="other">Outro motivo</option></select></label>
+        <label>Detalhes <em>opcional</em><textarea id="occurrenceReportDescription" maxlength="500" rows="3" placeholder="Explique o motivo da denúncia."></textarea></label>
+        <p class="error" id="occurrenceReportError"></p>
+        <button type="submit" class="primary wide">Enviar denúncia</button>
+      </form>
+    </div>
+  </section>
+
   <section class="overlay modal" id="profileModal" hidden>
     <button class="backdrop" data-close="profile" aria-label="Fechar"></button>
     <div class="sheet">
@@ -1370,41 +1375,16 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="stability-core.js?v=702"></script>
   <script src="auth.js?v=749"></script>
-  <script src="river.js?v=746"></script>
+  <script src="river.js?v=748"></script>
   <script src="weather.js?v=769"></script>
   <script src="push.js?v=702"></script>
   <script src="road-network.js?v=756"></script>
-  <script src="app.js?v=780"></script>
+  <script src="app.js?v=783"></script>
   <script src="v6-ui.js?v=707"></script>
   <script src="v8-ux.js?v=704"></script>
   <script src="v9-experience.js?v=1"></script>
   <script src="v10-command-center.js?v=1"></script>
-  <script src="dashboard-customizer.js?v=2"></script>
-  <script>
-    (() => {
-      const home = document.querySelector('.page[data-page="home"]');
-      const dashboard = home?.querySelector(".v7-mobile-dashboard");
-      if (!home || !dashboard) return;
-
-      const context = dashboard.querySelector(".v7-context-row");
-      const climateEvents = home.querySelector(".home-events-section");
-      const riverPanel = home.querySelector("#riverLevelCard");
-      const communityAgenda = home.querySelector(".community-events-preview");
-      const status = dashboard.querySelector(".v8-status");
-
-      // Ordem prioritária: contexto, eventos climáticos, Rio Biguaçu e situação comunitária.
-      if (climateEvents) {
-        climateEvents.classList.add("m12-priority-panel", "m12-climate-events");
-        dashboard.insertBefore(climateEvents, status || context?.nextElementSibling || null);
-      }
-      if (riverPanel) {
-        riverPanel.classList.add("m12-priority-panel", "m12-river-panel");
-        dashboard.insertBefore(riverPanel, status || null);
-      }
-
-      // A agenda social não deve ocupar o topo do painel de prevenção.
-      if (communityAgenda) home.appendChild(communityAgenda);
-    })();
-  </script>
+  <script src="accessibility.js?v=1"></script>
+  <script src="dashboard-customizer.js?v=4"></script>
  </body>
 </html>

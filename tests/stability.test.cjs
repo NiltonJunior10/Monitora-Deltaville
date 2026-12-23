@@ -39,7 +39,7 @@ function frontend(db){
   vm.runInContext('loadOccurrencePhotos=async()=>{};saveSnapshot=()=>{};renderConnection=()=>{};',context);
   return {context,run:code=>vm.runInContext(code,context)};
 }
-test('independent failures retain occurrences while alerts and recent reports update',async()=>{
+test('failed source preserves the last snapshot for explicit offline display',async()=>{
   const queries=[];const db={from(table){const calls=[];queries.push({table,calls});return builder(steps=>{
     if(table==='occurrences'&&steps.some(x=>x[0]==='eq'&&x[2]==='active'))return {error:new Error('offline')};
     return {data:table==='alerts'?[{id:'new-alert'}]:[]};
@@ -48,17 +48,19 @@ test('independent failures retain occurrences while alerts and recent reports up
   app.run('state.occurrences=[{id:"saved"}];state.alerts=[{id:"old-alert"}];');
   await app.run('loadDataSafe()');
   assert.equal(app.run('state.occurrences[0].id'),'saved');
+  assert.equal(app.run('state.sourceFailures.occurrences'),true);
   assert.equal(app.run('state.alerts[0].id'),'new-alert');
   assert.equal(app.run('state.connectionDegraded'),true);
   assert.ok(queries[0].calls.some(x=>x[0]==='gt'&&x[1]==='expires_at'));
 });
-test('overlapping refreshes share one load and river failures keep saved measurements',async()=>{
+test('overlapping refreshes share one load and river failures mark saved measurements unavailable',async()=>{
   let calls=0;const app=frontend({from(){calls++;return builder({data:[]});},functions:{invoke:async()=>({error:new Error('offline')})}});
   await Promise.all([app.run('loadDataSafe()'),app.run('loadDataSafe()')]);
   assert.equal(calls,4);
   app.run('state.user={id:"test"};state.riverStatus={latest:{level_m:1.2},series:[{v:1.2}]};renderRiverStatus=()=>{};renderSources=()=>{};');
   await app.run('loadRiverStatus()');
   assert.equal(app.run('state.riverStatus.latest.level_m'),1.2);
+  assert.equal(app.run('state.riverStatus.series.length'),1);
   assert.equal(app.run('state.riverStatus.connection_state'),'unavailable');
 });
 function edge(slug,db,fetchImpl){

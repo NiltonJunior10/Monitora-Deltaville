@@ -54,8 +54,8 @@ test('agenda filters categories and omits expired events from home preview',()=>
   assert.ok(!nodes['#eventsList'].innerHTML.includes('Feira'));
   assert.equal(nodes['#eventsCount'].textContent,'1');
 });
-test('navigation includes events in mobile and desktop and the home agenda is inside the home page',()=>{
-  assert.match(html,/data-nav="events" class="nav-item"/);
+test('agenda remains accessible from home and the events page while mobile navigation has five actions',()=>{
+  assert.doesNotMatch(html,/data-nav="events" class="nav-item"/);
   assert.match(html,/data-nav="events" class="desktop-nav-item"/);
   assert.ok(html.indexOf('community-events-preview')<html.indexOf('data-page="reports"'));
   assert.match(html,/id="adminEventForm"/);

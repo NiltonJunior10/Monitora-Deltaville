@@ -1,8 +1,8 @@
 
 const SUPABASE_URL = "https://wdyvfuzmntqbldxxzokd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ubslwFZZ-XN8CTS1C6Dyiw_umpyC99W";
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseSdk = typeof supabase !== "undefined" ? supabase : null;
+const db = supabaseSdk?.createClient ? supabaseSdk.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 let PUSH_VAPID_PUBLIC_KEY = null;
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -48,7 +48,8 @@ function restoreSnapshot(){
 }
 function renderConnection(){
   const pending=!navigator.onLine||state.connectionDegraded;
-  const message=!navigator.onLine?"Sem conexão • últimos dados salvos; sua sessão foi preservada.":pending?"Conexão parcial • alguns dados podem estar desatualizados.":"Conectado • dados da comunidade sincronizados.";
+  const lastSync=state.sourceUpdatedAt?.occurrences?new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(state.sourceUpdatedAt.occurrences)):"sem horário salvo";
+  const message=!navigator.onLine?"Sem conexão • dados salvos no aparelho; última sincronização dos relatos: "+lastSync+".":pending?"Conexão parcial • última sincronização dos relatos: "+lastSync+".":"Conectado • dados da comunidade sincronizados.";
   const banner=$("#connectionNotice");
   if(banner){banner.hidden=!pending;banner.textContent=message;}
   if($("#backendStatus"))$("#backendStatus").textContent=message;
@@ -86,7 +87,8 @@ function renderSources(){
       :"sem avisos ativos";
   }
   const pushText=state.pushEnabled?"Ativas neste aparelho":"Desativadas ou não confirmadas neste aparelho";
-  hosts.forEach(host=>host.innerHTML=`<p><b>Relatos dos moradores</b> — ${!navigator.onLine||state.connectionDegraded?"últimos dados disponíveis":"conectado"}</p><p><b>Rio Biguaçu</b> — ${sourceText}<br>${riverSourceLink}</p><p><b>${weatherProvider} · Previsão e avisos</b> — ${weatherText} • ${alertsText}</p><p><b>Notificações</b> — ${pushText}</p><p>Disponibilidade das fontes não indica ausência de risco na comunidade.</p>`);
+  const communityTime=state.sourceUpdatedAt?.occurrences?new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(state.sourceUpdatedAt.occurrences)):"Sem dados";
+  hosts.forEach(host=>host.innerHTML=`<p><b>Relatos dos moradores</b> — ${!navigator.onLine||state.connectionDegraded?"últimos dados salvos":"conectado"}<br>Fonte: Supabase • última consulta: ${communityTime}</p><p><b>Rio Biguaçu</b> — ${sourceText}<br>${riverSourceLink}</p><p><b>${weatherProvider} · Previsão e avisos</b> — ${weatherText} • ${alertsText}</p><p><b>Notificações</b> — ${pushText}</p><p>Disponibilidade das fontes não indica ausência de risco na comunidade.</p>`);
 }
 async function loadPushConfig(){
   const {data,error}=await db.functions.invoke("app-config",{method:"GET"});
@@ -113,7 +115,7 @@ function isMapGestureTarget(target){
 }
 
 const state = {
-  user:null, profile:null, isAdmin:false, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, weatherAlerts:null,
+  user:null, profile:null, isAdmin:false, occurrenceConfirmations:{}, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], adminReports:[], adminDeletionRequests:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, defesacivilStations:[], defesacivilStationsError:null, weatherAlerts:null,
   maps:{}, markers:{home:[],full:[]}, filter:"all", alertFilter:"all",
   installPrompt:null, initialized:false, realtimeChannel:null,
   avenueLayers:{home:[],full:[]}, lakeLayers:{home:[],full:[]}, riverLayers:{home:[],full:[]},
@@ -489,6 +491,13 @@ function shortLakeName(name){
 async function bootstrap(){
   showLoading(true);
   try{
+    if(!db){
+      state.connectionDegraded=true;
+      showAccess("login");
+      const error=$("#loginError");if(error)error.textContent="Serviço de acesso indisponível neste momento. Verifique sua conexão e tente novamente.";
+      $("#loginForm button[type=submit],#registerForm button[type=submit]").forEach(button=>button.disabled=true);
+      return;
+    }
     const {data:{session},error}=await db.auth.getSession();
     if(error)throw error;
 
@@ -534,7 +543,6 @@ async function startSignedInApp(){
   renderAll();
   await window.initResidentDashboard?.();
   subscribeRealtime();
-  loadCachedWeather();
   loadWeather();
   scheduleWeatherRefresh();
   loadRiverStatus();
@@ -746,20 +754,31 @@ async function loadAdminData(){
   const refresh=$("#adminRefreshBtn");
   if(refresh)refresh.disabled=true;
   try{
-    const [usersRes,occRes,alertsRes,eventsRes]=await Promise.all([
+    const [usersRes,occRes,alertsRes,eventsRes,reportsRes,deletionsRes]=await Promise.all([
       db.from("profiles").select("user_id,first_name,last_name,house_or_lot,created_at,condominiums(name)").order("created_at",{ascending:false}),
       db.from("occurrences").select("id,reporter_id,occurrence_type,severity,status,created_at,expires_at,resolved_at,reporter_first_name,reporter_last_name,reporter_condominium,custom_location,monitored_locations(name,category)").order("created_at",{ascending:false}).limit(40),
       db.from("alerts").select("id,title,message,severity,source_type,active,created_at,starts_at,ends_at").order("created_at",{ascending:false}).limit(30),
-      db.from("community_events").select("*").order("starts_at",{ascending:false}).limit(40)
+      db.from("community_events").select("*").order("starts_at",{ascending:false}).limit(40),
+      db.from("occurrence_reports").select("id,occurrence_id,reporter_id,reason,description,status,created_at,occurrences(occurrence_type,custom_location,monitored_locations(name))").order("created_at",{ascending:false}).limit(50),
+      db.from("account_deletion_requests").select("id,user_id,status,reason,requested_at").order("requested_at",{ascending:false}).limit(50)
     ]);
     if(usersRes.error)throw usersRes.error;
     if(occRes.error)throw occRes.error;
     if(alertsRes.error)throw alertsRes.error;
     if(eventsRes.error)throw eventsRes.error;
+    const missingWorkflowTable=error=>["42P01","PGRST205"].includes(error?.code);
+    if(reportsRes.error&&!missingWorkflowTable(reportsRes.error))throw reportsRes.error;
+    if(deletionsRes.error&&!missingWorkflowTable(deletionsRes.error))throw deletionsRes.error;
     state.adminUsers=usersRes.data||[];
     state.adminOccurrences=occRes.data||[];
     state.adminAlerts=alertsRes.data||[];
     state.adminEvents=eventsRes.data||[];
+    state.adminReports=reportsRes.data||[];
+    state.adminDeletionRequests=deletionsRes.data||[];
+    state.adminReportsSchemaMissing=missingWorkflowTable(reportsRes.error);
+    state.adminDeletionSchemaMissing=missingWorkflowTable(deletionsRes.error);
+    state.adminReportsSchemaMissing=missingWorkflowTable(reportsRes.error);
+    state.adminDeletionSchemaMissing=missingWorkflowTable(deletionsRes.error);
     renderAdmin();
   }catch(error){
     console.error("Falha ao carregar administração:",error);
@@ -801,7 +820,33 @@ function renderAdmin(){
 
   const alertsHost=$("#adminAlertsList");
   if(alertsHost)alertsHost.innerHTML=alerts.length?alerts.map(a=>`<article class="admin-alert-row"><span class="admin-severity-dot ${esc(a.severity||"attention")}"></span><div><b>${esc(a.title)}</b><small>${esc(a.message)} • ${age(a.created_at)}</small></div><em>${a.active!==false?"Ativo":"Encerrado"}</em></article>`).join(""):'<p class="muted">Nenhum alerta publicado.</p>';
+  const reports=state.adminReports||[];
+  if($("#adminReportsBadge"))$("#adminReportsBadge").textContent=reports.length;
+  const reportsHost=$("#adminReportsList");
+  if(reportsHost)reportsHost.innerHTML=state.adminReportsSchemaMissing?'<p class="muted">Migração de denúncias pendente.</p>':reports.length?reports.map(item=>{
+    const title=typeLabel(item.occurrences?.occurrence_type||"Ocorrência");
+    const place=item.occurrences?.monitored_locations?.name||item.occurrences?.custom_location||"Local não informado";
+    const labels={incorrect:"Informação incorreta",privacy:"Privacidade",abuse:"Conteúdo abusivo",duplicate:"Duplicado",other:"Outro"};
+    return `<article class="admin-occurrence-row"><div><b>${esc(labels[item.reason]||item.reason)}</b><small>${esc(title)} • ${esc(place)} • ${age(item.created_at)}</small><small>${esc(item.description||"Sem detalhes adicionais.")}</small></div><div class="admin-row-actions"><button type="button" data-admin-report-status="resolved" data-admin-report-id="${esc(item.id)}">Concluir</button><button type="button" data-admin-report-status="dismissed" data-admin-report-id="${esc(item.id)}">Arquivar</button></div></article>`;
+  }).join(""):'<p class="muted">Nenhuma denúncia registrada.</p>';
+  const deletions=state.adminDeletionRequests||[];
+  if($("#adminDeletionRequestsBadge"))$("#adminDeletionRequestsBadge").textContent=deletions.length;
+  const deletionHost=$("#adminDeletionRequestsList");
+  if(deletionHost)deletionHost.innerHTML=state.adminDeletionSchemaMissing?'<p class="muted">Migração de privacidade pendente.</p>':deletions.length?deletions.map(item=>`<article class="admin-occurrence-row"><div><b>Solicitação ${esc(item.status)}</b><small>Usuário ${esc(String(item.user_id||"indisponível").slice(0,8))} • ${age(item.requested_at)}</small><small>${esc(item.reason||"Sem observação.")}</small></div><div class="admin-row-actions"><button type="button" data-admin-deletion-status="in_review" data-admin-deletion-id="${esc(item.id)}">Em análise</button><button type="button" data-admin-deletion-status="approved" data-admin-deletion-id="${esc(item.id)}">Aprovar</button><button type="button" data-admin-deletion-status="rejected" data-admin-deletion-id="${esc(item.id)}">Recusar</button><button type="button" data-admin-deletion-status="completed" data-admin-deletion-id="${esc(item.id)}">Atendida</button></div></article>`).join(""):'<p class="muted">Nenhuma solicitação de exclusão.</p>';
   renderAdminEvents();
+}
+
+async function adminSetReportStatus(id,status){
+  if(!state.isAdmin||!id||!["resolved","dismissed"].includes(status))return;
+  const {error}=await db.from("occurrence_reports").update({status,reviewed_at:new Date().toISOString(),reviewed_by:state.user.id}).eq("id",id);
+  if(error){toast("Não foi possível atualizar a denúncia.");return;}
+  await loadAdminData();toast("Denúncia atualizada.");
+}
+async function adminSetDeletionStatus(id,status){
+  if(!state.isAdmin||!id||!["in_review","approved","rejected","completed"].includes(status))return;
+  const {error}=await db.from("account_deletion_requests").update({status,reviewed_at:new Date().toISOString(),reviewed_by:state.user.id}).eq("id",id);
+  if(error){toast("Não foi possível atualizar a solicitação.");return;}
+  await loadAdminData();toast("Solicitação atualizada. A conta não foi apagada automaticamente.");
 }
 
 async function publishAdminAlert(event){
@@ -892,6 +937,33 @@ async function loadOccurrencePhotos(){
   state.occurrences=state.occurrences.map(o=>({...o,_photos:byOccurrence.get(o.id)||[]}));
 }
 
+
+async function loadOccurrenceConfirmations(){
+ const ids=[...new Set((state.occurrences||[]).map(x=>x.id).filter(Boolean))].slice(0,200);
+ state.occurrenceConfirmations={};
+ if(!db||!state.user?.id||state.user.is_anonymous===true||!ids.length)return;
+ try{
+  const {data,error}=await db.from("occurrence_confirmations").select("occurrence_id").in("occurrence_id",ids);
+  if(error)throw error;
+  const own=new Set((data||[]).map(x=>String(x.occurrence_id)));
+  state.occurrenceConfirmations=Object.fromEntries(ids.map(id=>[String(id),{confirmed:own.has(String(id))}]));
+ }catch(error){console.warn("Confirmações comunitárias indisponíveis:",error);}
+}
+async function confirmOccurrenceActive(id){
+ if(!state.user?.id||state.user.is_anonymous===true||!db){toast("Entre com seu cadastro de morador para confirmar este relato.");return;}
+ const {error}=await db.from("occurrence_confirmations").insert({occurrence_id:id,user_id:state.user.id});
+ if(error){
+  console.warn("Confirmação comunitária:",error);
+  if(error.code==="23505")toast("Você já confirmou este relato.");
+  else if(error.code==="42501")toast("Somente outro morador pode confirmar um relato que ainda esteja ativo.");
+  else if(error.code==="PGRST205")toast("A migração de confirmações ainda não foi aplicada.");
+  else toast("Não foi possível registrar a confirmação.");
+  return;
+ }
+ toast("Confirmação registrada. O encerramento continua com o autor ou a administração.");
+ await loadDataSafe(["occurrences"]);renderAll();
+}
+
 // Each source commits only a successful response; failures retain its last snapshot.
 let dataLoadInFlight=null;
 async function loadData(keys=["occurrences","recentResolved","alerts","communityEvents"]){
@@ -910,10 +982,18 @@ async function loadData(keys=["occurrences","recentResolved","alerts","community
     return key;
   }));
   state.sourceFailures=state.sourceFailures||{};
-  results.forEach((result,i)=>{state.sourceFailures[jobs[i][0]]=result.status==='rejected';});
+  results.forEach((result,i)=>{
+    const key=jobs[i][0];
+    state.sourceFailures[key]=result.status==='rejected';
+    if(result.status==='rejected'){
+      // Keep the last local snapshot for offline reading; the degraded state and
+      // original timestamp remain visible so cached values are never current data.
+      if(!Array.isArray(state[key]))state[key]=[];
+    }
+  });
   state.connectionDegraded=Object.values(state.sourceFailures).some(Boolean);
   for(let i=0;i<results.length;i++)if(results[i].status==='rejected')console.warn('Fonte indisponível:',jobs[i][0]);
-  if(results.some((result,i)=>jobs[i][0]==='occurrences'&&result.status==='fulfilled'))await loadOccurrencePhotos().catch(()=>{});
+  if(results.some((result,i)=>jobs[i][0]==='occurrences'&&result.status==='fulfilled')){await loadOccurrencePhotos().catch(()=>{});await loadOccurrenceConfirmations();}
   saveSnapshot();
   renderConnection();
 }
@@ -1155,6 +1235,11 @@ function openMapFromPreview(){
 }
 function initMaps(){
   if(state.maps.home)return;
+  if(typeof L==="undefined"){
+    console.warn("Leaflet indisponível; mapa desativado nesta sessão.");
+    const notice=$("#mapUnavailableNotice");if(notice)notice.hidden=false;
+    return;
+  }
   state.maps.home=makeMap("homeMap",true);
   state.maps.full=makeMap("fullMap",false);
   bindMapPointSelection();
@@ -2851,6 +2936,19 @@ function renderReports(){
   for(const o of items)counts[o.occurrence_type]=(counts[o.occurrence_type]||0)+1;
   const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
   const max=Math.max(1,...ranked.map(x=>x[1]));
+  const roadCounts=new Map();
+  for(const item of items){
+    const location=locationById(item.location_id);
+    if(location?.category!=="avenue")continue;
+    const name=location.name||"Via sem identificação";
+    roadCounts.set(name,(roadCounts.get(name)||0)+1);
+  }
+  const roadHost=$("#reportsRoadHistory");
+  if(roadHost){
+    const roads=[...roadCounts.entries()].sort((a,b)=>b[1]-a[1]);
+    const roadMax=Math.max(1,...roads.map(x=>x[1]));
+    roadHost.innerHTML=roads.length?roads.map(([name,count])=>`<div class="reports-type-row"><span aria-hidden="true">↔</span><div><b>${esc(name)}</b><i><u style="width:${Math.max(8,Math.round(count/roadMax*100))}%"></u></i></div><strong>${count}</strong></div>`).join(""):emptyState({icon:"map",title:"Sem histórico por via",text:"Os registros vinculados às avenidas aparecerão aqui."});
+  }
   const host=$("#reportsTypeList");
   if(host)host.innerHTML=ranked.length?ranked.map(([type,count])=>`
     <div class="reports-type-row">
@@ -2858,6 +2956,60 @@ function renderReports(){
       <div><b>${esc(occurrenceLabels[type]||type)}</b><i><u style="width:${Math.max(8,Math.round(count/max*100))}%"></u></i></div>
       <strong>${count}</strong>
     </div>`).join(""):emptyState({icon:"bars",title:"Ainda sem dados para o relatório",text:"Os números aparecem assim que a comunidade fizer os primeiros registros.",action:V8_REPORT_BTN});
+}
+
+
+async function markOwnOccurrence(id,status){
+  if(!state.user?.id||!["active","resolved"].includes(status))return;
+  const first=state.occurrences.find(item=>String(item.id)===String(id));
+  if(!first||first.reporter_id!==state.user.id){toast("Você só pode atualizar seus próprios relatos.");return;}
+  const groupId=groupIdOf(first);
+  const items=groupId?state.occurrences.filter(item=>groupIdOf(item)===groupId):[first];
+  const ids=items.map(item=>item.id);
+  const now=new Date();
+  const update=status==="resolved"
+    ?{status:"resolved",resolved_at:now.toISOString(),resolved_by:state.user.id}
+    :{status:"active",resolved_at:null,resolved_by:null,expires_at:new Date(now.getTime()+24*60*60*1000).toISOString()};
+  const {error}=await db.from("occurrences").update(update).in("id",ids).eq("reporter_id",state.user.id);
+  if(error){console.warn("Status da ocorrência:",error);toast("Não foi possível atualizar o relato.");return;}
+  toast(status==="resolved"?"Relato marcado como resolvido.":"Relato confirmado como ainda acontecendo.");
+  await loadDataSafe();renderAll();
+}
+function openOccurrenceReport(id){
+  if(!state.user?.id||!id)return;
+  $("#reportedOccurrenceId").value=String(id);
+  $("#occurrenceReportDescription").value="";
+  $("#occurrenceReportError").textContent="";
+  $("#occurrenceReportModal").hidden=false;
+}
+async function submitOccurrenceReport(event){
+  event.preventDefault();
+  const occurrenceId=$("#reportedOccurrenceId").value;
+  const reason=$("#occurrenceReportReason").value;
+  const description=$("#occurrenceReportDescription").value.trim();
+  const submit=event.submitter||$("#occurrenceReportForm button[type=submit]");
+  if(!occurrenceId||!reason)return;
+  if(submit)submit.disabled=true;
+  try{
+    const {error}=await db.from("occurrence_reports").insert({occurrence_id:occurrenceId,reporter_id:state.user.id,reason,description:description||null});
+    if(error)throw error;
+    $("#occurrenceReportModal").hidden=true;toast("Denúncia enviada para análise administrativa.");
+  }catch(error){console.warn("Denúncia não enviada:",error);$("#occurrenceReportError").textContent=error?.code==="PGRST205"?"A migração de denúncias ainda não foi aplicada.":"Não foi possível enviar. Tente novamente quando houver conexão.";
+  }finally{if(submit)submit.disabled=false;}
+}
+async function requestAccountDeletion(){
+  if(!state.user?.id||state.user.is_anonymous===true){toast("Entre com seu cadastro para solicitar a exclusão.");return;}
+  const button=$("#requestAccountDeletionBtn");if(button)button.disabled=true;
+  try{
+    const {data:existing,error:lookupError}=await db.from("account_deletion_requests").select("id,status").eq("user_id",state.user.id).in("status",["pending","in_review"]).maybeSingle();
+    if(lookupError)throw lookupError;
+    if(existing){$("#accountDeletionStatus").textContent="Já existe uma solicitação aguardando análise da administração.";return;}
+    const {error}=await db.from("account_deletion_requests").insert({user_id:state.user.id,reason:"Solicitação de exclusão feita pelo morador."});
+    if(error)throw error;
+    $("#accountDeletionStatus").textContent="Solicitação enviada. A administração deverá confirmar a titularidade e orientar os próximos passos. Nenhum dado foi apagado.";
+    toast("Solicitação de exclusão registrada.");
+  }catch(error){console.warn("Solicitação de exclusão:",error);$("#accountDeletionStatus").textContent=error?.code==="PGRST205"?"A migração de privacidade ainda não foi aplicada.":"Não foi possível registrar a solicitação. Verifique sua conexão.";
+  }finally{if(button)button.disabled=false;}
 }
 
 function mobileRecentRow(item){
@@ -2971,7 +3123,11 @@ function occurrenceGroupCard(group,allowEdit=false){
   const locLine=names.length<=2?names.join(" + "):`${names.slice(0,2).join(" + ")} +${names.length-2}`;
   const photos=occurrencePhotoList(items).filter(ph=>ph?.url);
   const photoStrip=photos.length?`<div class="event-photo-strip">${photos.slice(0,3).map((ph,i)=>`<button type="button" class="event-photo-thumb" data-view-photo="${esc(ph.url)}" aria-label="Abrir foto ${i+1}"><img src="${esc(ph.url)}" alt="" loading="lazy"></button>`).join("")}</div>`:"";
-  return `<article class="event-card occurrence-clickable" data-open-occurrence="${o.id}" role="button" tabindex="0" aria-label="Abrir ocorrência no mapa"><div class="event-icon ${severity}">${occurrenceIconMarkup(o.occurrence_type)}</div><div><h3>${esc(occurrenceLabels[o.occurrence_type]||"Ocorrência")}</h3><p><b>${esc(locLine||"Local informado")}</b>${o.avenue_condition?` • ${esc(conditionLabels[o.avenue_condition])}`:""}</p>${noteText(o)?`<p>${esc(noteText(o))}</p>`:""}${photoStrip}${modeTag}<small>${person} • ${age(o.created_at)}</small></div>${allowEdit&&own?`<div class="event-owner-actions"><button class="edit-occurrence-btn" data-edit-occurrence="${o.id}" type="button">Editar</button><button class="delete-occurrence-inline" data-delete-occurrence="${o.id}" type="button">Apagar</button></div>`:""}</article>`;
+  const ownerActions=allowEdit&&own?`<div class="event-owner-actions"><button class="edit-occurrence-btn" data-edit-occurrence="${o.id}" type="button">Editar</button><button class="delete-occurrence-inline" data-delete-occurrence="${o.id}" type="button">Apagar</button></div><div class="occurrence-owner-status"><button type="button" data-mark-occurrence="active" data-occurrence-id="${o.id}">Ainda acontecendo</button><button type="button" data-mark-occurrence="resolved" data-occurrence-id="${o.id}">Já resolveu</button></div>`:"";
+  const confirmation=state.occurrenceConfirmations?.[String(o.id)]||{confirmed:false};
+  const communityConfirmAction=!own&&state.user?.id&&state.user.is_anonymous!==true&&o.status==="active"?`<div class="community-confirmation"><button type="button" data-confirm-occurrence="${esc(o.id)}" ${confirmation.confirmed?"disabled":""}>${confirmation.confirmed?"Você confirmou":"Ainda acontecendo"}</button><small>Uma confirmação por morador. O encerramento continua com o autor ou a administração.</small></div>`:"";
+  const reportAction=`<button type="button" class="occurrence-report-button" data-report-occurrence="${o.id}">Denunciar</button>`;
+  return `<article class="event-card occurrence-clickable" data-open-occurrence="${o.id}" role="button" tabindex="0" aria-label="Abrir ocorrência no mapa"><div class="event-icon ${severity}">${occurrenceIconMarkup(o.occurrence_type)}</div><div><h3>${esc(occurrenceLabels[o.occurrence_type]||"Ocorrência")}</h3><p><b>${esc(locLine||"Local informado")}</b>${o.avenue_condition?` • ${esc(conditionLabels[o.avenue_condition])}`:""}</p>${noteText(o)?`<p>${esc(noteText(o))}</p>`:""}${photoStrip}${modeTag}<small>${person} • ${age(o.created_at)}</small>${reportAction}</div>${ownerActions}${communityConfirmAction}</article>`;
 }
 function occurrenceCard(o,allowEdit=false){return occurrenceGroupCard({id:groupIdOf(o),items:[o]},allowEdit);}
 function alertCard(a){
@@ -3203,7 +3359,7 @@ function renderV8Status(st,incomplete,reason){
   root.dataset.state=unknown?"unknown":st;
   root.querySelector("use")?.setAttribute("href","#i-"+(unknown?"info":(icons[st]||"shield-check")));
   const t=$("#v8StatusTitle"),r=$("#v8StatusReason");
-  if(t)t.textContent=unknown?"Dados não confirmados":(titles[st]||"Tudo tranquilo");
+  if(t)t.textContent=unknown?"Sem dados":(titles[st]||"Tudo tranquilo");
   if(r)r.textContent=reason;
   const s=severitySummary();
   const parts=[
@@ -3220,12 +3376,13 @@ function renderStatus(){
   const all=[...state.occurrences,...state.alerts];
   const st=highestSeverity(all);
   const incomplete=!navigator.onLine||state.connectionDegraded||!state.sourceUpdatedAt?.occurrences||!state.sourceUpdatedAt?.alerts;
-  const text=incomplete?(st==="normal"?"Dados não confirmados":`${severityLabels[st]} • último registro`):(severityLabels[st]||"Normal");
+  const hasSavedRecords=state.occurrences.length>0||state.alerts.length>0;
+  const text=incomplete?(hasSavedRecords?"Sem dados atuais":"Sem dados"):(severityLabels[st]||"Normal");
   $("#overallStatus").textContent=text;
-  $("#overallStatus").style.color=st==="normal"?"#10B981":st==="attention"?"#B17D00":st==="alert"?"#D45E18":"#C52F42";
-  $("#overallPill").className=`status-pill ${st}`; $("#overallPill").innerHTML=`<i class="v8-dot"></i>${esc(text)}`;
+  $("#overallStatus").style.color=incomplete?"var(--text-soft)":(st==="normal"?"#10B981":st==="attention"?"#B17D00":st==="alert"?"#D45E18":"#C52F42");
+  $("#overallPill").className=`status-pill ${incomplete?"unknown":st}`; $("#overallPill").innerHTML=`<i class="v8-dot"></i>${esc(text)}`;
   const reasons={normal:"Nenhuma ocorrência comunitária ativa informada. Confira também a previsão e a medição do rio.",attention:"Há registros que pedem atenção.",alert:"Há situação de alerta ativa.",critical:"Há ocorrência crítica ativa."};
-  $("#statusReason").textContent=incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st];
+  $("#statusReason").textContent=incomplete?"Não foi possível consultar os dados.":reasons[st];
   if($("#desktopOverallStatus")){
     $("#desktopOverallStatus").textContent=text;
     $("#desktopOverallStatus").className=st;
@@ -3238,7 +3395,7 @@ function renderStatus(){
     desktopStatusCard.dataset.state=desktopState;
     desktopStatusCard.querySelector("use")?.setAttribute("href","#i-"+(desktopIcons[desktopState]||"shield-check"));
   }
-  if($("#desktopStatusReason"))$("#desktopStatusReason").textContent=incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st];
+  if($("#desktopStatusReason"))$("#desktopStatusReason").textContent=incomplete?"Não foi possível consultar os dados.":reasons[st];
   renderV8Status(st,incomplete,incomplete?"Últimos registros disponíveis; conexão pendente.":reasons[st]);
 }
 
@@ -4008,6 +4165,12 @@ document.addEventListener("click",e=>{
     requestAnimationFrame(()=>requestAnimationFrame(()=>$("#riverLevelCard")?.scrollIntoView({behavior:"smooth",block:"start"})));
     return;
   }
+  const communityConfirm=e.target.closest("[data-confirm-occurrence]");
+  if(communityConfirm){e.preventDefault();e.stopPropagation();confirmOccurrenceActive(communityConfirm.dataset.confirmOccurrence);return;}
+  const markOccurrence=e.target.closest("[data-mark-occurrence]");
+  if(markOccurrence){e.preventDefault();e.stopPropagation();markOwnOccurrence(markOccurrence.dataset.occurrenceId,markOccurrence.dataset.markOccurrence);return;}
+  const reportOccurrence=e.target.closest("[data-report-occurrence]");
+  if(reportOccurrence){e.preventDefault();e.stopPropagation();openOccurrenceReport(reportOccurrence.dataset.reportOccurrence);return;}
   const viewPhoto=e.target.closest("[data-view-photo]");
   if(viewPhoto){e.stopPropagation();openPhotoViewer(viewPhoto.dataset.viewPhoto);return;}
   const removePhoto=e.target.closest("[data-remove-report-photo]");
@@ -4018,7 +4181,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#mapReport")){openReport("map");return;}
   if(e.target.closest("#reportHereBtn")){if(state.multiPointMode){state.multiPointMode=false;setPointPickMode(false,{multi:false});openReport("map");}else{prefillOccurrenceFromSelectedPoint();openReport("map");}return;}
   if(e.target.closest("#reportSegmentBtn")){openReport("map");return;}
-  const close=e.target.closest("[data-close]");if(close){closeModal(close.dataset.close==="report"?"reportModal":"profileModal");return;}
+  const close=e.target.closest("[data-close]");if(close){if(close.dataset.close==="occurrence-report")$("#occurrenceReportModal").hidden=true;else closeModal(close.dataset.close==="report"?"reportModal":"profileModal");return;}
   const removeOccurrence=e.target.closest("[data-delete-occurrence]");if(removeOccurrence){e.preventDefault();e.stopPropagation();deleteOwnOccurrenceById(removeOccurrence.dataset.deleteOccurrence);return;}
   const edit=e.target.closest("[data-edit-occurrence]");if(edit){e.stopPropagation();openEditOccurrence(edit.dataset.editOccurrence);return;}
   const occ=e.target.closest("[data-open-occurrence]");if(occ){focusOccurrenceOnMap(occ.dataset.openOccurrence);return;}
@@ -4040,7 +4203,7 @@ document.addEventListener("click",e=>{
   const locBtn=e.target.closest("[data-report-location]");if(locBtn){toggleReportLocation(locBtn.dataset.reportLocation);return;}
   const damageBtn=e.target.closest("[data-damage-type]");if(damageBtn){toggleDamageType(damageBtn.dataset.damageType);return;}
 });
-document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const occ=e.target.closest?.("[data-open-occurrence]");if(!occ||e.target.closest("[data-edit-occurrence]"))return;e.preventDefault();focusOccurrenceOnMap(occ.dataset.openOccurrence);});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const occ=e.target.closest?.("[data-open-occurrence]");if(!occ||e.target.closest("button,a,input,select,textarea"))return;e.preventDefault();focusOccurrenceOnMap(occ.dataset.openOccurrence);});
 
 $$(".numeric-field").forEach(input=>{
   input.addEventListener("input",()=>{
@@ -4080,6 +4243,8 @@ Array.from(document.querySelectorAll("[data-nav]")).forEach(btn=>{
   });
 });
 
+$("#occurrenceReportForm")?.addEventListener("submit",submitOccurrenceReport);
+$("#requestAccountDeletionBtn")?.addEventListener("click",requestAccountDeletion);
 $("#editProfileForm").addEventListener("submit",submitProfile);
 $("#reportForm").addEventListener("submit",submitReport);
 $("#loginForm").addEventListener("submit",handleLogin);
@@ -4093,6 +4258,8 @@ $("#adminEventForm")?.addEventListener("submit",publishAdminEvent);
 $("#adminEventsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-event-status]");if(button)adminSetEventStatus(button.dataset.eventId,button.dataset.eventStatus);});
 $("#eventCategoryFilters")?.addEventListener("click",event=>{const button=event.target.closest("[data-event-filter]");if(!button)return;state.eventFilter=button.dataset.eventFilter;renderCommunityEvents();});
 $("#eventsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-share-event]");if(button)shareCommunityEvent(button.dataset.shareEvent);});
+$("#adminReportsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-admin-report-status]");if(button)adminSetReportStatus(button.dataset.adminReportId,button.dataset.adminReportStatus);});
+$("#adminDeletionRequestsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-admin-deletion-status]");if(button)adminSetDeletionStatus(button.dataset.adminDeletionId,button.dataset.adminDeletionStatus);});
 $("#adminOccurrencesList")?.addEventListener("click",event=>{
   const resolveBtn=event.target.closest("[data-admin-resolve]");
   const deleteBtn=event.target.closest("[data-admin-delete]");

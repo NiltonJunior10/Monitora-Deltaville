@@ -435,46 +435,6 @@ function bindRiverWindowControls(){
   });
 }
 
-function renderDesktopRiverSummary(d,status,latest){
-  const value=$("#desktopRiverLevel");
-  const deltaEl=$("#desktopRiverDelta");
-  const statusEl=$("#desktopRiverStatus");
-  const updated=$("#desktopRiverUpdated");
-  if(!value||!deltaEl||!statusEl||!updated)return;
-
-  const sourceDegraded=d?.connection_state!=="ok";
-  statusEl.className=`desktop-river-status ${latest?.stale||sourceDegraded?"stale":"updated"}`;
-  statusEl.textContent=latest
-    ?`${latest.stale||sourceDegraded?"DADO DESATUALIZADO • ":"Última atualização: "}${formatRiverTime(latest.measured_at)}`
-    :"Sem leitura recente disponível";
-
-  const scaleMarker=$("#desktopRiverScaleMarker");
-  if(!latest){
-    value.textContent="—";
-    deltaEl.textContent="Aguardando dados";
-    updated.textContent="Última medição: —";
-    if(scaleMarker)scaleMarker.style.setProperty("--river-pct","0%");
-    return;
-  }
-
-  value.textContent=`${Number(latest.level_m).toFixed(2).replace(".",",")} m`;
-  const delta1h=MonitoraCore.riverDelta(d?.series||[]);
-  if(delta1h===null){
-    deltaEl.className="desktop-river-delta unknown";
-    deltaEl.textContent="Tendência 1h indisponível";
-  }else{
-    const trendValue=Math.abs(delta1h.value)<=0.02?"stable":delta1h.value>0?"rising":"falling";
-    const trendLabel=trendValue==="rising"?"↑ Subindo":trendValue==="falling"?"↓ Baixando":"→ Estável";
-    deltaEl.className=`desktop-river-delta ${trendValue}`;
-    deltaEl.textContent=`${trendLabel} • ${formatRiverDelta(delta1h.value)} (1h)`;
-  }
-  updated.textContent=`Última medição: ${formatRiverTime(latest.measured_at)}`;
-  if(scaleMarker){
-    const pct=Math.max(0,Math.min(100,(Number(latest.level_m)/5)*100));
-    scaleMarker.style.setProperty("--river-pct",`${pct.toFixed(1)}%`);
-  }
-}
-
 function renderRiverStatus(){
   const d=state.riverStatus;
   const badge=$("#riverStatusBadge");
@@ -485,11 +445,10 @@ function renderRiverStatus(){
   const connection=d?.connection_state||"source_not_configured";
   const latest=d?.latest||null;
   const currentReading=latest && !latest.stale && connection==="ok" ? latest : null;
-  const status=d?.status||"unknown";
+  const status=d?.thresholds?.official===true?(d?.status||"unknown"):"unknown";
   const dataUnavailable=!currentReading || ["unavailable","degraded","no_data","source_not_configured"].includes(connection);
   badge.className=`river-status-badge ${dataUnavailable?"unknown":status}`;
   badge.textContent=latest?.stale?"DADO DESATUALIZADO":(["unavailable","degraded"].includes(connection)?"FONTE INDISPONÍVEL":!currentReading?"SEM LEITURA ATUAL":riverStatusLabel(status));
-  renderDesktopRiverSummary(d,dataUnavailable?"unknown":status,currentReading);
 
   if(currentReading){
     value.textContent=`${Number(latest.level_m).toFixed(2).replace(".",",")} m`;
@@ -508,7 +467,7 @@ function renderRiverStatus(){
       variation.textContent=`${formatRiverDelta(delta.value)}${pct===null?"":` (${pct>0?"+":""}${pct.toFixed(1).replace(".",",")}%)`}`;
     }
     updated.textContent=latest.stale
-      ?`Dado desatualizado • ${formatRiverTime(latest.measured_at)}`
+      ?`Sem dados atuais • última medição: ${formatRiverTime(latest.measured_at)}`
       :`${formatRiverTime(latest.measured_at)} • consulta a cada ${d?.source?.polling_minutes||15} min`;
     fresh.textContent=dataUnavailable
       ?`Monitoramento sem atualização confiável • ${riverFreshnessText(latest)}`
@@ -518,17 +477,78 @@ function renderRiverStatus(){
     value.textContent="—";
     if($("#v7RiverLevel"))$("#v7RiverLevel").textContent="—";
     trend.className="river-trend unknown";
-    trend.textContent=connection==="source_not_configured"?"Fonte estruturada ainda não confirmada":"Sem medição disponível";
+    trend.textContent=latest?.measured_at?"Sem dados atuais":"Sem dados";
     if($("#v7RiverStatus"))$("#v7RiverStatus").textContent="Sem medição disponível";
     if($("#v7RiverDot"))$("#v7RiverDot").className="";
     variation.textContent="Variação em 1 hora: —";
     updated.textContent=connection==="source_not_configured"
       ?"Backend pronto; ingestão automática permanece desativada até validar o endpoint oficial."
-      :"Aguardando nova medição.";
+      :latest?.measured_at?`Sem dados atuais • última medição: ${formatRiverTime(latest.measured_at)}`:"Sem dados.";
     fresh.textContent=latest?`Última observação histórica: ${riverFreshnessText(latest)}. A leitura não é considerada atual.`:"Nenhuma medição armazenada.";
     renderRiverChart(d?.series||[]);
   }
 }
+
+function renderDefesaCivilStations(){
+  if(typeof document==="undefined"||typeof document.getElementById!=="function")return;
+  const host=document.getElementById("defesacivilStations");if(!host)return;
+  const stations=state.defesacivilStations||[];
+  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const metric=(value,unit)=>{
+    if(value?.value==null)return "Sem medição";
+    const number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2}).format(Number(value.value));
+    return number+(unit?" "+unit:"");
+  };
+  if(!stations.length){
+    host.innerHTML=state.defesacivilStationsError
+      ?'<p class="defesacivil-empty">Estações da Defesa Civil indisponíveis. Consulte o mapa oficial.</p>'
+      :'<p class="defesacivil-empty">Consultando estações oficiais…</p>';
+    return;
+  }
+  host.innerHTML='<div class="defesacivil-stations-head"><b>Estações da Defesa Civil</b><small>Grande Florianópolis · Bacia do Rio Biguaçu</small></div>'+
+    stations.map(st=>{
+      const date=st.measured_at?new Date(st.measured_at):null;
+      const age=date&&!Number.isNaN(date.getTime())?Date.now()-date.getTime():Infinity;
+      const stale=age>60*60*1000;
+      const time=date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(date):"Horário não informado";
+      const value=(v,u)=>stale?"Sem dados atuais":metric(v,u);
+      const status=stale?"Sem dados atuais":st.valid===true?"Validação indicada pela fonte":"Validação não informada";
+      return '<article class="defesacivil-station">'+
+        '<div class="defesacivil-station-title"><b>'+esc(st.name)+'</b><span>'+esc(st.code)+'</span></div>'+
+        '<small>'+esc(st.position?.bacia||"Bacia não informada")+' · '+esc(st.position?.regiao||"Região não informada")+'</small>'+
+        '<div class="defesacivil-station-metrics">'+
+          '<div><span>Nível do rio</span><strong>'+value(st.river_level,"m")+'</strong></div>'+
+          '<div><span>Chuva 1h</span><strong>'+value(st.rainfall?.h1,"mm")+'</strong></div>'+
+          '<div><span>Chuva 3h</span><strong>'+value(st.rainfall?.h3,"mm")+'</strong></div>'+
+          '<div><span>Chuva 6h</span><strong>'+value(st.rainfall?.h6,"mm")+'</strong></div>'+
+          '<div><span>Chuva 24h</span><strong>'+value(st.rainfall?.h24,"mm")+'</strong></div>'+
+          '<div><span>Chuva 48h</span><strong>'+value(st.rainfall?.h48,"mm")+'</strong></div>'+
+          '<div><span>Chuva 7d</span><strong>'+value(st.rainfall?.h168,"mm")+'</strong></div>'+
+          '<div><span>Temperatura</span><strong>'+value(st.temperature,"°C")+'</strong></div>'+
+          '<div><span>Umidade relativa</span><strong>'+value(st.humidity,"%")+'</strong></div>'+
+          '<div><span>Pressão atmosférica</span><strong>'+value(st.pressure,"hPa")+'</strong></div>'+
+          '<div><span>Vento médio</span><strong>'+value(st.wind_mean,"km/h")+'</strong></div>'+
+          '<div><span>Vento máximo</span><strong>'+value(st.wind_max,"km/h")+'</strong></div>'+
+        '</div>'+
+        '<div class="defesacivil-station-foot"><span>'+status+'</span><span>Última observação: '+time+'</span></div>'+
+      '</article>';
+    }).join("");
+}
+async function loadDefesaCivilStations(){
+  if(!state.user)return;
+  try{
+    const {data,error}=await db.functions.invoke("defesacivil-stations",{method:"GET"});
+    if(error)throw error;
+    state.defesacivilStations=data?.stations||[];
+    state.defesacivilStationsError=null;
+  }catch(error){
+    console.warn("Estações da Defesa Civil:",error);
+    state.defesacivilStationsError=error;
+    if(!Array.isArray(state.defesacivilStations))state.defesacivilStations=[];
+  }
+  renderDefesaCivilStations();
+}
+
 async function loadRiverStatus(){
   if(!state.user)return;
   try{
@@ -538,8 +558,9 @@ async function loadRiverStatus(){
     saveSnapshot();
   }catch(e){
     console.warn("Rio Biguaçu:",e);
-    state.riverStatus={...(state.riverStatus||{latest:null,status:"unknown",trend:"unknown",series:[]}),connection_state:"unavailable"};
+    state.riverStatus={...(state.riverStatus||{}),latest:state.riverStatus?.latest||null,status:"unknown",trend:"unknown",series:state.riverStatus?.series||[],connection_state:"unavailable"};
   }
+  await loadDefesaCivilStations();
   renderRiverStatus();
   renderSources();
 }

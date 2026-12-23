@@ -1,28 +1,30 @@
-const CACHE="monitora-deltaville-v10-4-1-dashboard-editor";
+const CACHE="monitora-deltaville-release-10-12";
 const APP_SHELL=[
   "https://unpkg.com/@supabase/supabase-js@2.113.0",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
   "./",
   "./index.html",
-  "./styles.css?v=757",
+  "./styles.css?v=758",
   "./stability.css?v=757",
   "./apple-ui.css?v=757",
   "./v6.css?v=704",
-  "./v8.css?v=769",
+  "./v8.css?v=772",
   "./river-desktop.css?v=720",
   "./sidebar-desktop.css?v=758",
   "./redesign.css?v=3",
   "./v9-experience.css?v=1",
   "./v9-experience.js?v=1",
-  "./v10-command-center.css?v=5",
+  "./v10-command-center.css?v=7",
   "./v10-command-center.js?v=1",
+  "./accessibility.css?v=1",
+  "./accessibility.js?v=1",
   "./auth.js?v=749",
-  "./river.js?v=746",
+  "./river.js?v=748",
   "./weather.js?v=769",
   "./push.js?v=702",
   "./road-network.js?v=756",
-  "./app.js?v=780", "./dashboard-customizer.js?v=2",
+  "./app.js?v=783", "./dashboard-customizer.js?v=4",
   "./v6-ui.js?v=707",
   "./v8-ux.js?v=704",
   "./stability-core.js?v=702",
@@ -93,6 +95,7 @@ self.addEventListener("fetch",event=>{
 
   // Dados vivos nunca devem ser atendidos por cache do SW.
   if(url.hostname.includes("supabase.co")||url.hostname.includes("open-meteo.com"))return;
+  if(url.origin===self.location.origin&&url.pathname.startsWith("/api/"))return;
 
   if(event.request.mode==="navigate"){
     event.respondWith(networkFirst(event.request,"./index.html"));
