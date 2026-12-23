@@ -10,7 +10,7 @@ const sw=fs.readFileSync(path.join(root,'public/service-worker.js'),'utf8');
 test('v10 visual system is loaded after legacy styles and included in PWA shell',()=>{
  assert.ok(html.indexOf('v10-command-center.css')>html.indexOf('v9-experience.css'));
  assert.match(html,/v10-command-center\.js\?v=1/);
- assert.match(sw,/v10-command-center\\.css\\?v=5/);
+ assert.match(sw,/v10-command-center\.css\?v=5/);
  assert.match(sw,/v10-command-center\.js\?v=1/);
  assert.match(sw,/monitora-deltaville-v10-4-personal-dashboard/);
 });
