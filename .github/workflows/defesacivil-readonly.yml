@@ -1,0 +1,21 @@
+name: Defesa Civil read-only probe
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/defesacivil-readonly.yml"
+      - ".github/scripts/defesacivil-probe.mjs"
+      - "public/**"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Consultar mapa oficial sem cabeçalhos customizados
+        run: node .github/scripts/defesacivil-probe.mjs

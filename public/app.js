@@ -115,7 +115,7 @@ function isMapGestureTarget(target){
 }
 
 const state = {
-  user:null, profile:null, isAdmin:false, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], adminReports:[], adminDeletionRequests:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, weatherAlerts:null,
+  user:null, profile:null, isAdmin:false, occurrenceConfirmations:{}, adminUsers:[], adminOccurrences:[], adminAlerts:[], adminEvents:[], adminReports:[], adminDeletionRequests:[], condominiums:[], locations:[], occurrences:[], recentResolved:[], alerts:[], communityEvents:[], eventFilter:"all", riverStatus:null, weatherAlerts:null,
   maps:{}, markers:{home:[],full:[]}, filter:"all", alertFilter:"all",
   installPrompt:null, initialized:false, realtimeChannel:null,
   avenueLayers:{home:[],full:[]}, lakeLayers:{home:[],full:[]}, riverLayers:{home:[],full:[]},
@@ -937,6 +937,26 @@ async function loadOccurrencePhotos(){
   state.occurrences=state.occurrences.map(o=>({...o,_photos:byOccurrence.get(o.id)||[]}));
 }
 
+
+async function loadOccurrenceConfirmations(){
+ const ids=[...new Set((state.occurrences||[]).map(x=>x.id).filter(Boolean))].slice(0,200);state.occurrenceConfirmations={};
+ if(!db||!state.user?.id||!ids.length)return;
+ try{
+  const [counts,mine]=await Promise.all([db.rpc("occurrence_confirmation_counts",{p_occurrence_ids:ids}),db.from("occurrence_confirmations").select("occurrence_id").in("occurrence_id",ids)]);
+  if(counts.error)throw counts.error;if(mine.error)throw mine.error;
+  const map=new Map((counts.data||[]).map(x=>[String(x.occurrence_id),Number(x.confirmation_count)||0]));
+  const own=new Set((mine.data||[]).map(x=>String(x.occurrence_id)));
+  state.occurrenceConfirmations=Object.fromEntries(ids.map(id=>[String(id),{count:map.get(String(id))||0,confirmed:own.has(String(id))}]));
+ }catch(error){console.warn("Confirmações comunitárias indisponíveis:",error);}
+}
+async function confirmOccurrenceActive(id){
+ if(!state.user?.id||!db){toast("Entre com seu cadastro para confirmar este relato.");return;}
+ const {data,error}=await db.rpc("confirm_occurrence_active",{p_occurrence_id:id});
+ if(error){console.warn("Confirmação comunitária:",error);toast(["PGRST202","42883","PGRST205"].includes(error.code)?"A função de confirmações ainda não foi publicada.":"Não foi possível registrar a confirmação.");return;}
+ toast(data===true?"Confirmação registrada. Obrigado por atualizar a comunidade.":"Você já confirmou este relato ou ele não está mais ativo.");
+ await loadDataSafe(["occurrences"]);renderAll();
+}
+
 // Each source commits only a successful response; failures retain its last snapshot.
 let dataLoadInFlight=null;
 async function loadData(keys=["occurrences","recentResolved","alerts","communityEvents"]){
@@ -966,7 +986,7 @@ async function loadData(keys=["occurrences","recentResolved","alerts","community
   });
   state.connectionDegraded=Object.values(state.sourceFailures).some(Boolean);
   for(let i=0;i<results.length;i++)if(results[i].status==='rejected')console.warn('Fonte indisponível:',jobs[i][0]);
-  if(results.some((result,i)=>jobs[i][0]==='occurrences'&&result.status==='fulfilled'))await loadOccurrencePhotos().catch(()=>{});
+  if(results.some((result,i)=>jobs[i][0]==='occurrences'&&result.status==='fulfilled')){await loadOccurrencePhotos().catch(()=>{});await loadOccurrenceConfirmations();}
   saveSnapshot();
   renderConnection();
 }
@@ -3097,8 +3117,10 @@ function occurrenceGroupCard(group,allowEdit=false){
   const photos=occurrencePhotoList(items).filter(ph=>ph?.url);
   const photoStrip=photos.length?`<div class="event-photo-strip">${photos.slice(0,3).map((ph,i)=>`<button type="button" class="event-photo-thumb" data-view-photo="${esc(ph.url)}" aria-label="Abrir foto ${i+1}"><img src="${esc(ph.url)}" alt="" loading="lazy"></button>`).join("")}</div>`:"";
   const ownerActions=allowEdit&&own?`<div class="event-owner-actions"><button class="edit-occurrence-btn" data-edit-occurrence="${o.id}" type="button">Editar</button><button class="delete-occurrence-inline" data-delete-occurrence="${o.id}" type="button">Apagar</button></div><div class="occurrence-owner-status"><button type="button" data-mark-occurrence="active" data-occurrence-id="${o.id}">Ainda acontecendo</button><button type="button" data-mark-occurrence="resolved" data-occurrence-id="${o.id}">Já resolveu</button></div>`:"";
+  const confirmation=state.occurrenceConfirmations?.[String(o.id)]||{count:0,confirmed:false};
+  const communityConfirmAction=!own&&state.user?.id&&o.status==="active"?`<div class="community-confirmation"><button type="button" data-confirm-occurrence="${esc(o.id)}" ${confirmation.confirmed?"disabled":""}>${confirmation.confirmed?"Você confirmou":"Ainda acontecendo"}</button><small>${confirmation.count} confirmação${confirmation.count===1?"":"ões"} de outros moradores</small></div>`:"";
   const reportAction=`<button type="button" class="occurrence-report-button" data-report-occurrence="${o.id}">Denunciar</button>`;
-  return `<article class="event-card occurrence-clickable" data-open-occurrence="${o.id}" role="button" tabindex="0" aria-label="Abrir ocorrência no mapa"><div class="event-icon ${severity}">${occurrenceIconMarkup(o.occurrence_type)}</div><div><h3>${esc(occurrenceLabels[o.occurrence_type]||"Ocorrência")}</h3><p><b>${esc(locLine||"Local informado")}</b>${o.avenue_condition?` • ${esc(conditionLabels[o.avenue_condition])}`:""}</p>${noteText(o)?`<p>${esc(noteText(o))}</p>`:""}${photoStrip}${modeTag}<small>${person} • ${age(o.created_at)}</small>${reportAction}</div>${ownerActions}</article>`;
+  return `<article class="event-card occurrence-clickable" data-open-occurrence="${o.id}" role="button" tabindex="0" aria-label="Abrir ocorrência no mapa"><div class="event-icon ${severity}">${occurrenceIconMarkup(o.occurrence_type)}</div><div><h3>${esc(occurrenceLabels[o.occurrence_type]||"Ocorrência")}</h3><p><b>${esc(locLine||"Local informado")}</b>${o.avenue_condition?` • ${esc(conditionLabels[o.avenue_condition])}`:""}</p>${noteText(o)?`<p>${esc(noteText(o))}</p>`:""}${photoStrip}${modeTag}<small>${person} • ${age(o.created_at)}</small>${reportAction}</div>${ownerActions}${communityConfirmAction}</article>`;
 }
 function occurrenceCard(o,allowEdit=false){return occurrenceGroupCard({id:groupIdOf(o),items:[o]},allowEdit);}
 function alertCard(a){
@@ -4136,6 +4158,8 @@ document.addEventListener("click",e=>{
     requestAnimationFrame(()=>requestAnimationFrame(()=>$("#riverLevelCard")?.scrollIntoView({behavior:"smooth",block:"start"})));
     return;
   }
+  const communityConfirm=e.target.closest("[data-confirm-occurrence]");
+  if(communityConfirm){e.preventDefault();e.stopPropagation();confirmOccurrenceActive(communityConfirm.dataset.confirmOccurrence);return;}
   const markOccurrence=e.target.closest("[data-mark-occurrence]");
   if(markOccurrence){e.preventDefault();e.stopPropagation();markOwnOccurrence(markOccurrence.dataset.occurrenceId,markOccurrence.dataset.markOccurrence);return;}
   const reportOccurrence=e.target.closest("[data-report-occurrence]");
