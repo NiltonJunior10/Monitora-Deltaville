@@ -24,7 +24,12 @@
 <title>Monitora Deltaville</title>
 </head>
 <body>
-<style>#loading{display:none!important}</style>
+<style>
+/* Prévia estática: nenhum fluxo de autenticação ou modal de inicialização deve bloquear a interface. */
+#loading,#accessOverlay,.overlay{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#app{display:block!important;visibility:visible!important;opacity:1!important}
+html,body{overflow:auto!important}
+</style>
 <div style="position:sticky;top:0;z-index:99999;padding:10px 14px;background:#082c55;color:#fff;text-align:center;font:700 11px/1.4 system-ui;letter-spacing:.04em">PRÉVIA DEMONSTRATIVA · DADOS FICTÍCIOS · SEM CONEXÃO COM SUPABASE</div>
 
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
