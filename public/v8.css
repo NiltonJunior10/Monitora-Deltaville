@@ -4645,3 +4645,19 @@ button,[role="button"],a,.nav-item,.v7-summary-card{
 .defesacivil-station-metrics strong{font-size:11px;line-height:1.35;color:var(--river-text,#18324f);overflow-wrap:anywhere}
 .defesacivil-station-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:10px;color:var(--river-muted,#687d91)}
 @media(max-width:480px){.defesacivil-station-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.defesacivil-stations-head{align-items:flex-start;flex-direction:column}}
+
+/* PR #5 — ajustes desktop adicionais ainda aplicáveis ao painel atual. */
+@media(min-width:1180px) and (pointer:fine){
+ .desktop-kpi-status{grid-template-columns:28px minmax(0,1fr)!important}
+ .desktop-kpi-status .desktop-kpi-action,.desktop-occurrence-action{display:none!important}
+ .desktop-kpi-status .desktop-kpi-shield,.desktop-kpi .desktop-kpi-icon{width:26px!important;height:26px!important;flex-basis:26px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ .desktop-kpi-status strong{font-size:19px!important;line-height:1.15!important}
+ .desktop-kpi-occurrences{justify-content:flex-start!important}
+ .desktop-occurrence-copy strong{font-size:24px!important}
+ .river-chart,.river-chart-empty{min-height:110px!important}
+ .river-chart svg{height:110px!important;min-height:110px!important}
+ .v7-river-collapse{display:none!important}
+ .desktop-sidebar{overflow-y:auto!important}
+ .desktop-brand,.desktop-nav,.desktop-community-note{flex-shrink:0}
+ .home-events-section .event-card{grid-template-columns:24px minmax(0,1fr)!important}
+}
