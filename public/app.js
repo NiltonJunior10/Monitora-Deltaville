@@ -3134,7 +3134,14 @@ function renderOccurrences(){
     officialActive.filter(n=>epagriNoticeSeverity(n)==="critical").length;
 
   $("#homeCount").textContent=totalActive;
-  $("#occurrenceCount").textContent=groups.length;
+  const climateTypes=new Set(["heavy_rain_flood_risk","hail","wind_damage","wind_no_damage","river_level","river_overflow","avenue_flooding","lakes_full","drainage_clogged"]);
+  const climateGroups=groups.filter(g=>g.items.some(item=>climateTypes.has(item.occurrence_type)));
+  const officialClimate=(state.weatherAlerts?.active||[]).map(n=>({date:n.starts_at,html:epagriNoticeCard(n)}));
+  const homeClimateItems=[
+    ...climateGroups.map(g=>({date:g.items[0]?.created_at,html:occurrenceGroupCard(g,true)})),
+    ...officialClimate
+  ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  $("#occurrenceCount").textContent=homeClimateItems.length;
   if($("#desktopAlertCount"))$("#desktopAlertCount").textContent=totalActive;
   if($("#desktopOccurrenceCount"))$("#desktopOccurrenceCount").textContent=groups.length;
   if($("#desktopCriticalCount"))$("#desktopCriticalCount").textContent=criticalActive;
@@ -3146,9 +3153,9 @@ function renderOccurrences(){
     if(el){el.hidden=totalActive===0;el.textContent=badgeText;}
   }
 
-  $("#homeOccurrences").innerHTML=groups.length
-    ?groups.slice(0,6).map(g=>occurrenceGroupCard(g,true)).join("")
-    :'<div class="empty desktop-empty-state"><b>Tudo tranquilo no momento</b><span>Nenhuma ocorrência comunitária ativa agora.</span></div>';
+  $("#homeOccurrences").innerHTML=homeClimateItems.length
+    ?homeClimateItems.slice(0,6).map(item=>item.html).join("")
+    :'<div class="empty desktop-empty-state"><b>Nenhum evento climático ativo</b><span>Não há alertas meteorológicos ativos nem relatos climáticos comunitários neste momento. Isso não substitui o monitoramento oficial.</span></div>';
   renderDesktopMonitoring();
   renderDesktopSeverity();
   renderDesktopRecent();
