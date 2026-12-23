@@ -547,53 +547,29 @@ async function loadOpenMeteoWeatherSnapshot(){
 async function loadWeather(){
   state.weatherUnavailable=false;
   let snapshot=null;
-
   try{
     snapshot=await loadGoogleWeatherSnapshot();
   }catch(googleError){
     console.warn("Google Weather indisponível; usando fallback:",googleError);
-    try{
-      snapshot=await loadOpenMeteoWeatherSnapshot();
-    }catch(fallbackError){
-      console.warn("Open-Meteo fallback indisponível:",fallbackError);
-    }
+    try{snapshot=await loadOpenMeteoWeatherSnapshot();}
+    catch(fallbackError){console.warn("Open-Meteo fallback indisponível:",fallbackError);}
   }
-
   if(snapshot){
     renderWeatherSnapshot(snapshot);
     try{localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify(snapshot));}catch(_){}
   }else{
     state.weatherUnavailable=true;
-    let restored=false;
-    try{
-      const cached=JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||"null");
-      if(cached){
-        renderWeatherSnapshot(cached);
-        weatherSetText("#weatherDetail",`${cached.detail||"Previsão salva"} • atualização anterior`);
-        weatherSetText("#v7WeatherDetailSummary",`${cached.short_summary||"Previsão salva"} • dados anteriores`);
-        restored=true;
-      }
-    }catch(_){}
-
-    if(!restored){
-      const unavailable={
-        source:"unavailable",
-        source_label:"Previsão indisponível",
-        rain:null,prob:null,temp:null,max:null,min:null,currentRain:null,
-        humidity:null,feelsLike:null,wind:null,weatherCode:2,isDay:1,
-        maxWind:null,maxGust:null,stormRisk:false,hailRisk:false,windRisk:false,windAttention:false,
-        detail:"Previsão temporariamente indisponível",
-        short_summary:"Previsão indisponível",
-        icon:"🌥️"
-      };
-      renderWeatherSnapshot(unavailable);
-    }
+    const unavailable={
+      source:"unavailable",source_label:"Sem dados",rain:null,prob:null,temp:null,max:null,min:null,currentRain:null,
+      humidity:null,feelsLike:null,wind:null,weatherCode:2,isDay:1,maxWind:null,maxGust:null,
+      stormRisk:false,hailRisk:false,windRisk:false,windAttention:false,
+      detail:"Sem dados",short_summary:"Sem dados",icon:"🌥️"
+    };
+    renderWeatherSnapshot(unavailable);
   }
-
   renderPushSettings();
   renderSources();
 }
-
 
 function bindDesktopWeatherPanel(){
   const trigger=document.getElementById("desktopWeatherTrigger");
