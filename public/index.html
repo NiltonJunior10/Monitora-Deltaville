@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="sidebar-desktop.css?v=758">
   <link rel="stylesheet" href="redesign.css?v=3">
   <link rel="stylesheet" href="v9-experience.css?v=1">
-  <link rel="stylesheet" href="v10-command-center.css?v=2">
+  <link rel="stylesheet" href="v10-command-center.css?v=3">
   <script src="theme-init.js?v=702"></script>
   <title>Monitora Deltaville</title>
 </head>
@@ -261,10 +261,6 @@
               </div>
             </div>
             <div class="v8-status-chips" id="v8StatusChips" hidden></div>
-            <button type="button" class="v8-status-cta" data-desktop-report>
-              <svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>
-              Registrar ocorrência
-            </button>
           </section>
 
           <div class="v7-summary-grid">
@@ -319,11 +315,6 @@
             </button>
           </div>
 
-          <section class="m11-quick-actions" aria-label="Ações rápidas">
-            <button type="button" data-nav="map"><span aria-hidden="true">⌖</span><b>Ver mapa</b><small>Localizar pontos</small></button>
-            <button type="button" data-desktop-report><span aria-hidden="true">＋</span><b>Informar situação</b><small>Enviar relato</small></button>
-            <button type="button" data-nav="alerts"><span aria-hidden="true">!</span><b>Ver alertas</b><small>Acompanhar registros</small></button>
-          </section>
 
           <section class="v7-weather-details weather-sheet weather-sheet--mobile" id="v7WeatherDetails" hidden aria-label="Detalhes das condições do tempo">
             <div class="weather-sheet__grabber" aria-hidden="true"></div>
@@ -452,7 +443,7 @@
               <div>
                 <p class="kicker">MONITORAMENTO HIDROLÓGICO</p>
                 <h2 id="riverLevelTitle">RIO BIGUAÇU</h2>
-                <p class="m11-river-caution">A leitura só é exibida quando há medição oficial válida. Sem atualização, consulte a estação da EPAGRI/CIRAM.</p>
+                <p class="m11-river-caution">A integração automática está indisponível. Não exibimos leitura antiga como atual. Consulte a estação oficial ou o mapa da Defesa Civil.</p>
               </div>
             </div>
             <span class="river-status-badge unknown" id="riverStatusBadge">SEM COTA OFICIAL</span>
@@ -522,7 +513,7 @@
 
           <div class="river-level-foot">
             <span class="river-freshness-wrap"><i aria-hidden="true">◷</i><span id="riverFreshness">Nenhuma medição armazenada.</span></span>
-            <span>Fonte: <a href="https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/" target="_blank" rel="noopener noreferrer">Epagri/Ciram</a></span>
+            <span>Fontes: <a href="https://ciram.epagri.sc.gov.br/index.php/serv-casan-bigua/" target="_blank" rel="noopener noreferrer">EPAGRI/CIRAM</a> · <a href="https://monitoramento.defesacivil.sc.gov.br/mapa" target="_blank" rel="noopener noreferrer">Defesa Civil</a></span>
           </div>
         </section>
 
@@ -1379,14 +1370,31 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="stability-core.js?v=702"></script>
   <script src="auth.js?v=749"></script>
-  <script src="river.js?v=745"></script>
+  <script src="river.js?v=746"></script>
   <script src="weather.js?v=769"></script>
   <script src="push.js?v=702"></script>
   <script src="road-network.js?v=756"></script>
-  <script src="app.js?v=778"></script>
+  <script src="app.js?v=779"></script>
   <script src="v6-ui.js?v=707"></script>
   <script src="v8-ux.js?v=704"></script>
   <script src="v9-experience.js?v=1"></script>
   <script src="v10-command-center.js?v=1"></script>
-</body>
+  <script>
+    (() => {
+      const dashboard = document.querySelector(".v7-mobile-dashboard");
+      if (!dashboard) return;
+      const firstStatus = dashboard.querySelector(".v8-status");
+      const climateEvents = document.querySelector(".home-events-section");
+      const riverPanel = document.querySelector("#riverLevelCard");
+      if (climateEvents && firstStatus) {
+        climateEvents.classList.add("m12-priority-panel", "m12-climate-events");
+        dashboard.insertBefore(climateEvents, firstStatus);
+      }
+      if (riverPanel && firstStatus) {
+        riverPanel.classList.add("m12-priority-panel", "m12-river-panel");
+        dashboard.insertBefore(riverPanel, firstStatus);
+      }
+    })();
+  </script>
+ </body>
 </html>
