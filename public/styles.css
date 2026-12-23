@@ -5165,3 +5165,31 @@ html[data-theme="dark"] .form textarea{color:#EEF5FC}
   .desktop-monitoring-list span{font-size:13px!important}
   .desktop-monitoring-list b{font-size:12px!important}
 }
+
+
+/* P0.1 — referência oficial do Rio Biguaçu e PIN em uma única linha */
+.river-reference-card{
+  display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:18px 20px;
+  border:1px solid var(--line-strong);border-radius:20px;background:var(--surface);
+  box-shadow:0 8px 22px rgba(15,43,89,.045)
+}
+.river-reference-icon{
+  display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
+  border-radius:15px;background:var(--surface-2);color:#267BCB
+}
+.river-reference-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.river-reference-copy{min-width:0;flex:1}
+.river-reference-copy .kicker{margin:0 0 4px;font-size:10px;letter-spacing:.09em;color:var(--text-soft);font-weight:700}
+.river-reference-copy h2{margin:0;font-size:17px;line-height:1.25;color:var(--text)}
+.river-reference-copy>p:last-child{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--text-soft)}
+.river-reference-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:12px;background:#176FC1;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.river-reference-button:focus-visible{outline:3px solid rgba(23,111,193,.25);outline-offset:3px}
+#loginForm .secure-input-wrap{display:block}
+#loginForm #loginPin{width:100%;text-align:center;letter-spacing:.42em;padding-right:14px}
+@media(max-width:600px){
+  .river-reference-card{align-items:flex-start;flex-wrap:wrap;gap:12px;padding:15px}
+  .river-reference-icon{width:40px;height:40px;flex-basis:40px}
+  .river-reference-copy{flex-basis:calc(100% - 56px)}
+  .river-reference-copy h2{font-size:15px}
+  .river-reference-button{width:100%;min-height:40px}
+}
