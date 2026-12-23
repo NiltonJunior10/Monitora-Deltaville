@@ -1,16 +1,48 @@
 const PAGE="https://monitoramento.defesacivil.sc.gov.br/mapa";
-const safe=v=>String(v??"").replace(/[\r\n\t]+/g," ").slice(0,500);
-const field=/(station|estacao|tag|level|nivel|rain|chuva|precip|humidity|umidade|temperature|temperatura|wind|vento|pressure|pressao|unit|unidade|timestamp|measured|updated|date|data)/i;
-function inspect(v,p=""){if(!v||typeof v!=="object")return;for(const [k,x] of Object.entries(v)){const key=p?p+"."+k:k;if(field.test(k)){const unit=x&&typeof x==="object"?(x.unit??x.unidade??x.units??""):"";const time=x&&typeof x==="object"?(x.timestamp??x.measured_at??x.updated_at??x.date??""):"";console.log("FIELD",safe(key),"TYPE",Array.isArray(x)?"array":typeof x,"UNIT",safe(unit),"TIME",safe(time));}if(x&&typeof x==="object")inspect(x,key);}}
+const safe=v=>String(v??"").replace(/[\r\n\t]+/g," ").slice(0,1200);
+function inspect(v,p="",depth=0){
+ if(v===null||depth>7)return;
+ if(typeof v!=="object"){if(/timestamp|measured|updated|date|unit|unidade|level|rain|precip|humidity|temperature|wind|pressure|value|valor/i.test(p))console.log("DATA_FIELD",safe(p),"VALUE",safe(v));return;}
+ for(const [k,x] of Object.entries(v)){const path=p?p+"."+k:k;if(/station|estacao|tag|level|nivel|rain|chuva|precip|humidity|umidade|temperature|temperatura|wind|vento|pressure|pressao|unit|unidade|timestamp|measured|updated|date|data|value|valor/i.test(k)){const obj=x&&typeof x==="object"?x:{};console.log("DATA_FIELD",safe(path),"TYPE",Array.isArray(x)?"array":typeof x,"UNIT",safe(obj.unit??obj.unidade??obj.units??""),"TIME",safe(obj.timestamp??obj.measured_at??obj.updated_at??obj.date??(/timestamp|measured|updated|date/i.test(k)?x:"")));}if(x&&typeof x==="object")inspect(x,path,depth+1);}
+}
+function extractOperation(source,name){
+ const start=source.indexOf("query "+name);if(start<0)return null;
+ const open=source.indexOf("{",start);if(open<0)return null;
+ let depth=0,inString=false,escape=false;
+ for(let i=open;i<source.length;i++){const ch=source[i];if(inString){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch==='"')inString=false;continue;}if(ch==='"'){inString=true;continue;}if(ch==="{")depth++;else if(ch==="}"&&--depth===0)return source.slice(start,i+1);}
+ return null;
+}
 const r=await fetch(PAGE,{redirect:"follow",signal:AbortSignal.timeout(20000)}),body=await r.text();
-console.log("REQUEST",PAGE,"HTTP_STATUS",r.status,"FINAL_URL",safe(r.url),"CONTENT_TYPE",safe(r.headers.get("content-type")),"DATE",safe(r.headers.get("date")),"LAST_MODIFIED",safe(r.headers.get("last-modified")));
+console.log("PAGE_REQUEST",PAGE,"HTTP_STATUS",r.status,"FINAL_URL",safe(r.url),"CONTENT_TYPE",safe(r.headers.get("content-type")),"DATE",safe(r.headers.get("date")),"LAST_MODIFIED",safe(r.headers.get("last-modified")));
 if(r.status===403){console.log("RESULT STOP_403 — nenhuma estação será integrada.");process.exit(0);}
 if(!r.ok){console.log("RESULT HTTP_ERROR — nenhuma estação será integrada.");process.exit(0);}
-if((r.headers.get("content-type")||"").includes("json")){try{inspect(JSON.parse(body));}catch{console.log("JSON_PARSE_ERROR");}}
+if((r.headers.get("content-type")||"").includes("json")){try{inspect(JSON.parse(body));}catch{console.log("PAGE_JSON_PARSE_ERROR");}}
 const scripts=[...body.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m=>new URL(m[1],r.url)).filter(u=>u.origin===new URL(PAGE).origin).slice(0,30);
-console.log("SAME_ORIGIN_SCRIPTS",scripts.length);let contract=false;
-for(const u of scripts){try{const x=await fetch(u,{redirect:"follow",signal:AbortSignal.timeout(20000)});console.log("SCRIPT_STATUS",x.status,safe(u.pathname));if(!x.ok)continue;const text=await x.text();for(const m of [...text.matchAll(/Tags_data|water_level|precipitation|measured_at|station_name|rainfall_mm|temperature_c|humidity_percent/gi)].slice(0,12)){console.log("BUNDLE_CONTRACT",safe(u.pathname),safe(text.slice(Math.max(0,m.index-100),m.index+220)));contract=true;}}catch(e){console.log("SCRIPT_ERROR",safe(u.pathname),safe(e.message));}}
-if(/bloqueando a execu[cç][aã]o de javascript/i.test(body))console.log("PAGE_MESSAGE JavaScript necessário; resposta não contém medições.");
-if(!contract&&!(r.headers.get("content-type")||"").includes("json"))console.log("DATA_FIELDS Nenhum campo/unidade/horário de medição retornado no HTML público.");
-console.log("RESULT",contract?"CONTRACT_DISCOVERED_REQUIRES_VALIDATED_DATA_QUERY":"NO_MACHINE_READABLE_STATION_DATA");
-console.log("NOTE Somente GET; sem cabeçalhos customizados; sem secrets; sem gravações.");
+console.log("SAME_ORIGIN_SCRIPTS",scripts.length);
+let query=null,endpoint=null;
+for(const u of scripts){
+ try{
+  const x=await fetch(u,{redirect:"follow",signal:AbortSignal.timeout(20000)});
+  console.log("SCRIPT_STATUS",x.status,safe(u.pathname));
+  if(x.status===403){console.log("RESULT STOP_403 — nenhuma estação será integrada.");process.exit(0);}
+  if(!x.ok)continue;
+  const source=await x.text();
+  const found=extractOperation(source,"Tags_data");
+  if(found&&!query){query=found;console.log("GRAPHQL_QUERY",safe(found));}
+  const candidates=[...source.matchAll(/["'`](https?:\/\/[^"'` ]+|\/[^"'` ]*graphql[^"'` ]*)["'`]/gi)].map(m=>m[1]);
+  for(const candidate of candidates){try{const url=new URL(candidate,r.url);if(url.protocol==="https:"&&url.origin===new URL(PAGE).origin){endpoint=url;console.log("GRAPHQL_ENDPOINT",safe(url.href));break;}}catch{}}
+ }catch(e){console.log("SCRIPT_ERROR",safe(u.pathname),safe(e.message));}
+}
+if(query&&endpoint){
+ const dataResponse=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,operationName:"Tags_data"}),redirect:"follow",signal:AbortSignal.timeout(20000)});
+ const raw=await dataResponse.text();
+ console.log("DATA_HTTP_STATUS",dataResponse.status,"DATA_CONTENT_TYPE",safe(dataResponse.headers.get("content-type")),"DATA_DATE",safe(dataResponse.headers.get("date")));
+ if(dataResponse.status===403){console.log("RESULT STOP_403 — consulta GraphQL recusada; nenhuma estação será integrada.");process.exit(0);}
+ if(dataResponse.ok){try{const payload=JSON.parse(raw);if(payload.errors)console.log("GRAPHQL_ERRORS",safe(JSON.stringify(payload.errors)));inspect(payload.data||payload);console.log("DATA_SAMPLE",safe(JSON.stringify(payload.data||payload)));}catch{console.log("DATA_RESPONSE_NOT_JSON",safe(raw.slice(0,1500)));}}
+ else console.log("DATA_RESPONSE_ERROR",safe(raw.slice(0,1000)));
+}else{
+ console.log("QUERY_NOT_SENT",query?"GraphQL endpoint not identified from public bundle":"Tags_data operation not found in public bundle");
+}
+if(/bloqueando a execu[cç][aã]o de javascript/i.test(body))console.log("PAGE_MESSAGE JavaScript necessário no HTML; a consulta só prossegue se o bundle revelar endpoint e query.");
+console.log("RESULT",query&&endpoint?"QUERY_ATTEMPTED_READ_ONLY":"NO_VALIDATED_DATA_ENDPOINT");
+console.log("NOTE Apenas GET para página/assets e POST GraphQL query read-only; sem Origin/Referer/User-Agent customizados; sem secrets; sem operações de escrita.");
