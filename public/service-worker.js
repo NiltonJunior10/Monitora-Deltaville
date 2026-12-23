@@ -1,11 +1,11 @@
-const CACHE="monitora-deltaville-v10-4-1-dashboard-editor";
+const CACHE="monitora-deltaville-p0-1";
 const APP_SHELL=[
   "https://unpkg.com/@supabase/supabase-js@2.113.0",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
   "./",
   "./index.html",
-  "./styles.css?v=757",
+  "./styles.css?v=781",
   "./stability.css?v=757",
   "./apple-ui.css?v=757",
   "./v6.css?v=704",
@@ -17,12 +17,12 @@ const APP_SHELL=[
   "./v9-experience.js?v=1",
   "./v10-command-center.css?v=5",
   "./v10-command-center.js?v=1",
-  "./auth.js?v=749",
+  "./auth.js?v=750",
   "./river.js?v=746",
   "./weather.js?v=769",
   "./push.js?v=702",
   "./road-network.js?v=756",
-  "./app.js?v=780", "./dashboard-customizer.js?v=2",
+  "./app.js?v=781", "./dashboard-customizer.js?v=2",
   "./v6-ui.js?v=707",
   "./v8-ux.js?v=704",
   "./stability-core.js?v=702",
