@@ -20,11 +20,11 @@ const query=[
 "  }",
 " }",
 "}"
-].join("\\n");
+].join("\n");
 const stationIds=new Set(["DCSC-00057","DCSC-00155"]);
 function sourceTimestamp(value:string|null){
   if(!value)return null;
-  return /(?:Z|[+-]\\d{2}:?\\d{2})$/.test(value)?value:value+"-03:00";
+  return /(?:Z|[+-]\d{2}:?\d{2})$/.test(value)?value:value+"-03:00";
 }
 function metric(value:any){
   if(!value)return {value:null,unit:null};

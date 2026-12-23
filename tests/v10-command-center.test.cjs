@@ -16,7 +16,7 @@ test('v10 visual system and current PWA assets are loaded',()=>{
  assert.match(html,/v10-command-center\.css\?v=6/);
  assert.match(sw,/v10-command-center\.css\?v=6/);
  assert.match(sw,/v10-command-center\.js\?v=1/);
- assert.match(sw,/monitora-deltaville-release-10-8/);
+ assert.match(sw,/monitora-deltaville-release-10-9/);
 });
 
 test('existing page destinations remain available',()=>{
