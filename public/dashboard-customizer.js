@@ -16,6 +16,7 @@
   const $=(s,r=document)=>r.querySelector(s);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function normalize(value){
+    if(value?.version!==2)return {order:[...DEFAULT_ORDER],hidden:[]};
     const incoming=Array.isArray(value?.order)?value.order:[];
     const clean=incoming.filter((id,i)=>known.has(id)&&incoming.indexOf(id)===i);
     return {
@@ -50,7 +51,7 @@
       if(def.id==="weather"){
         content=$(".v7-summary-grid",dashboard);
         const details=$("#v7WeatherDetails",dashboard);
-        if(content&&details&&!content.parentElement?.classList.contains("resident-dashboard-widget")){
+        if(content&&details&&!content.parentElement?.classList.contains("resident-dashboard-widget-content")){
           const fragment=document.createDocumentFragment();fragment.append(content,details);content=fragment;
         }
       }else content=$(def.selector,home);
@@ -96,7 +97,7 @@
     if(!state.user?.id||state.user.is_anonymous===true)return;
     const {error}=await db.from("dashboard_preferences").upsert({
       user_id:state.user.id,
-      layout:{version:1,order,hidden},
+      layout:{version:2,order,hidden},
       updated_at:new Date().toISOString()
     },{onConflict:"user_id"});
     if(error){console.error("Dashboard preferences:",error);toast("Não foi possível salvar a organização do painel.");return;}
@@ -108,8 +109,10 @@
     const [item]=order.splice(from,1);order.splice(to,0,item);applyLayout();save();
   }
   function setEditing(value){
-    editing=value;applyLayout();
-    if(!editing){library.dataset.open="false";save();}
+    editing=value;
+    if(library)library.dataset.open=editing?"true":"false";
+    applyLayout();
+    if(!editing)save();
   }
   function bind(parts){
     const toolbar=parts.toolbar;
@@ -172,7 +175,7 @@
     const parts=getNodes();if(!parts)return;
     const {data,error}=await db.from("dashboard_preferences").select("layout").eq("user_id",state.user.id).maybeSingle();
     if(error)console.warn("Personalização do painel indisponível:",error.message);
-    const saved=normalize(data?.layout||{order:DEFAULT_ORDER,hidden:[]});
+    const saved=normalize(data?.layout);
     order=saved.order;hidden=saved.hidden;
     bind(parts);applyLayout();
   };
