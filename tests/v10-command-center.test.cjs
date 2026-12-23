@@ -16,7 +16,7 @@ test('v10 visual system and current PWA assets are loaded',()=>{
  assert.match(html,/v10-command-center\.css\?v=6/);
  assert.match(sw,/v10-command-center\.css\?v=6/);
  assert.match(sw,/v10-command-center\.js\?v=1/);
- assert.match(sw,/monitora-deltaville-release-10-11/);
+ assert.match(sw,/monitora-deltaville-release-10-12/);
 });
 
 test('existing page destinations remain available',()=>{
@@ -71,3 +71,5 @@ test('accessibility controls and assets are wired into the PWA shell',()=>{
  assert.match(sw,/accessibility\.css\?v=1/);
  assert.match(sw,/accessibility\.js\?v=1/);
 });
+
+test('mobile nav keeps report action centered in the third grid column',()=>{const nav=html.match(/<nav class="bottom-nav"[\\s\\S]*?<\\/nav>/)?.[0]||'';assert.match(css,/grid-template-columns:repeat\\(5,minmax\\(0,1fr\\)\\)!important/);assert.match(css,/\\.bottom-nav #navReport\\{grid-column:3!important/);assert.match(css,/\\.bottom-nav \\.report\\{[\\s\\S]*?justify-self:center!important/);assert.match(css,/v8-status\\[data-state="normal"\\][^}]*#126d4b/);assert.match(css,/v8-status\\[data-state="attention"\\]/);assert.match(css,/v8-status\\[data-state="alert"\\]/);assert.match(css,/v8-status\\[data-state="critical"\\]/);assert.match(css,/v8-status\\[data-state="unknown"\\]/);assert.match(nav,/id="navReport"/);});
