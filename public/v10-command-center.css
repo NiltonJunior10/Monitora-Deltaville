@@ -261,3 +261,18 @@ html[data-theme="dark"] .bottom-nav .nav-item.active{background:#1b3650!importan
  .m11-quick-actions button small{font-size:8px}
  .m11-river-caution{font-size:9px}
 }
+
+
+/* v10.2 — climate incidents and hydrology take precedence on the home screen */
+.m12-priority-panel{position:relative;order:-1;margin:0!important}
+.m12-climate-events{padding:15px 16px;border:1px solid var(--m10-line);border-left:3px solid #e18a32;border-radius:18px;background:var(--m10-paper);box-shadow:var(--m10-shadow)}
+.m12-climate-events .section-head{margin-bottom:10px}
+.m12-climate-events .section-head h2{font-size:17px}
+.m12-river-panel{padding:17px;border:1px solid color-mix(in srgb,#1597b7 35%,var(--m10-line));border-radius:20px;background:var(--m10-paper);box-shadow:var(--m10-shadow)}
+.m12-river-panel .river-level-head{margin-bottom:12px}
+.m12-river-panel .river-level-title h2{font-size:19px}
+.v8-status-cta{display:none!important}
+@media(max-width:600px){
+ .m12-climate-events{padding:13px 12px;border-radius:16px}
+ .m12-river-panel{padding:14px 12px;border-radius:17px}
+}
