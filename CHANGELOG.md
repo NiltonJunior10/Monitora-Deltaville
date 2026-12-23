@@ -322,3 +322,11 @@ As bibliotecas externas permanecem em URLs versionadas porque o ambiente recusou
 - Agenda social reposicionada para não ocupar o topo da área de prevenção.
 - Botão Registrar ocorrência centralizado na navegação inferior mobile, com os demais atalhos distribuídos simetricamente.
 - Cache do PWA renovado para forçar a atualização da estrutura da página inicial.
+
+## v10.4.0 — 2026-12-23
+
+- Painel inicial personalizável por morador, com modo de edição.
+- Widgets podem ser adicionados, removidos e reorganizados; arrastar no desktop e controles de posição acessíveis em telas touch.
+- Preferências salvas individualmente no Supabase e protegidas por RLS.
+- Widgets: Eventos climáticos, Rio Biguaçu, Situação da comunidade, Previsão do tempo, Ocorrências recentes, Mapa e Agenda.
+- Opção para restaurar a organização padrão e atualização do cache PWA.
