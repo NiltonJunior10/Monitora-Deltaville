@@ -10,9 +10,9 @@ const sw=fs.readFileSync(path.join(root,'public/service-worker.js'),'utf8');
 test('v10 visual system is loaded after legacy styles and included in PWA shell',()=>{
  assert.ok(html.indexOf('v10-command-center.css')>html.indexOf('v9-experience.css'));
  assert.match(html,/v10-command-center\.js\?v=1/);
- assert.match(sw,/v10-command-center\.css\?v=3/);
+ assert.match(sw,/v10-command-center\\.css\\?v=5/);
  assert.match(sw,/v10-command-center\.js\?v=1/);
- assert.match(sw,/monitora-deltaville-v10-2-climate-river/);
+ assert.match(sw,/monitora-deltaville-v10-4-personal-dashboard/);
 });
 test('v10 retains existing page destinations and introduces accessibility navigation',()=>{
  for(const page of ['home','map','events','alerts','reports','profile','admin'])assert.match(html,new RegExp('data-page="'+page+'"'));
@@ -42,4 +42,16 @@ test('home prioritizes climate incidents, river monitoring, and one report actio
  const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
  assert.match(app,/const climateTypes=new Set/);
  assert.match(app,/Nenhum evento climático ativo/);
+});
+
+test('resident dashboard customization is loaded and cached',()=>{
+ const customizer=fs.readFileSync(path.join(root,'public/dashboard-customizer.js'),'utf8');
+ assert.match(html,/dashboard-customizer\.js\?v=1/);
+ assert.match(sw,/dashboard-customizer\.js\?v=1/);
+ assert.match(customizer,/dashboard_preferences/);
+ assert.match(customizer,/data-widget-add/);
+ assert.match(customizer,/data-widget-hide/);
+ assert.match(customizer,/data-widget-move/);
+ assert.match(customizer,/DEFAULT_ORDER/);
+ assert.match(css,/resident-dashboard-grid/);
 });
