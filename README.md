@@ -142,3 +142,13 @@ O CI da branch executa `pnpm run check` e `pnpm test` em cada atualização do P
 6. Com o app carregado, ative modo avião. A cópia salva deve ser identificada como offline/desatualizada; tentar enviar relato/denúncia/pedido deve informar que é necessário reconectar.
 7. Confirme que o mapa mostra aviso quando Leaflet não carrega e que 199/193 abrem os discadores.
 8. A versão desta branch ainda não está publicada; execute os testes apenas em homologação até o merge/deploy autorizado.
+
+
+## v10.8 — confirmações comunitárias e prévia isolada
+
+- Outros moradores autenticados podem confirmar que uma ocorrência ativa continua acontecendo; a confirmação é única por morador/ocorrência e não permite encerrar o relato.
+- O encerramento permanece exclusivo do autor ou da administração.
+- A migração `supabase/sql/community-confirmations-v10.8.0.sql` cria tabela, RLS e RPCs; a reversão desativa o recurso e preserva a tabela e as confirmações registradas.
+- A prévia `demo/index.html` usa exclusivamente dados fictícios, interações em memória e nenhum SDK, chamada de rede ou conexão com Supabase.
+- O workflow `Defesa Civil read-only probe` consulta o mapa público por GET, sem cabeçalhos customizados, secrets ou permissões de escrita. A consulta de dados das estações só será implementada após validar contrato, unidades e timestamps.
+- Ajustes de layout desktop aplicáveis do PR #5 foram reaplicados seletivamente em `public/v8.css`; o PR #5 continua independente e aberto.

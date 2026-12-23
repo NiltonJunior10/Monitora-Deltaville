@@ -1,3 +1,10 @@
+## v10.8.0 — confirmações comunitárias e prévia isolada
+
+- Confirmações de ocorrências ativas por outros moradores, uma vez por pessoa, com RLS, RPC e rollback que preserva registros.
+- Prévia estática em modo demonstração, com dados fictícios e sem conexão externa.
+- Workflow read-only para inspecionar a resposta pública do mapa da Defesa Civil sem secrets ou cabeçalhos customizados.
+- Ajustes desktop reaplicados seletivamente a partir do PR #5.
+
 ## v10.7.0 — 2026-12-23 (em revisão; não publicado)
 
 - Clima e Rio Biguaçu fixos no topo; agenda logo abaixo; widgets restantes personalizáveis.
