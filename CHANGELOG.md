@@ -1,3 +1,11 @@
+## v10.9.0 — estações da Defesa Civil e cache PWA
+
+- Integração preparada para as estações oficiais de Biguaçu e Antônio Carlos por meio da operação `Tags_data` validada no workflow read-only.
+- Valores sem unidade explícita são exibidos como unidade não informada; horários são normalizados para o fuso de Santa Catarina.
+- Nova Edge Function autenticada `defesacivil-stations`, ainda não publicada.
+- Cache PWA atualizado para `monitora-deltaville-release-10-10`.
+- PR #5 permanece aberto; ajustes desktop aplicáveis foram reaplicados seletivamente.
+
 ## v10.8.0 — confirmações comunitárias e prévia isolada
 
 - Confirmações de ocorrências ativas por outros moradores, uma vez por pessoa, com RLS, RPC e rollback que preserva registros.

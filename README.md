@@ -152,3 +152,12 @@ O CI da branch executa `pnpm run check` e `pnpm test` em cada atualização do P
 - A prévia `demo/index.html` usa exclusivamente dados fictícios, interações em memória e nenhum SDK, chamada de rede ou conexão com Supabase.
 - O workflow `Defesa Civil read-only probe` consulta o mapa público por GET, sem cabeçalhos customizados, secrets ou permissões de escrita. A consulta de dados das estações só será implementada após validar contrato, unidades e timestamps.
 - Ajustes de layout desktop aplicáveis do PR #5 foram reaplicados seletivamente em `public/v8.css`; o PR #5 continua independente e aberto.
+
+
+## v10.9 — estações da Defesa Civil
+
+- A função `defesacivil-stations` consulta a operação oficial `Tags_data` e filtra as estações `DCSC-00057` (Biguaçu) e `DCSC-00155` (Antônio Carlos).
+- A interface preserva valores, unidades e horários da fonte. Quando a API não informa a unidade, a tela declara isso explicitamente; não converte nem presume metros ou milímetros.
+- A função exige JWT (`verify_jwt = true`) e ainda não foi publicada no Supabase.
+- O workflow de consulta é somente leitura, sem secrets, sem cabeçalhos de navegador personalizados e sem deploy.
+- A prévia `demo/index.html` é independente, com dados fictícios e sem conexão externa.
