@@ -46,12 +46,15 @@ test('home prioritizes climate incidents, river monitoring, and one report actio
 
 test('resident dashboard customization is loaded and cached',()=>{
  const customizer=fs.readFileSync(path.join(root,'public/dashboard-customizer.js'),'utf8');
- assert.match(html,/dashboard-customizer\.js\?v=1/);
- assert.match(sw,/dashboard-customizer\.js\?v=1/);
+ assert.match(html,/dashboard-customizer\.js\?v=2/);
+ assert.match(sw,/dashboard-customizer\.js\?v=2/);
  assert.match(customizer,/dashboard_preferences/);
  assert.match(customizer,/data-widget-add/);
  assert.match(customizer,/data-widget-hide/);
  assert.match(customizer,/data-widget-move/);
  assert.match(customizer,/DEFAULT_ORDER/);
+ assert.match(customizer,/value?.version!==2/);
+ assert.match(customizer,/library.dataset.open=editing/);
  assert.match(css,/resident-dashboard-grid/);
+ assert.match(css,/bottom-nav \.report b\{display:none/);
 });
