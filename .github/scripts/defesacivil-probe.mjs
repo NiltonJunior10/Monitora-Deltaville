@@ -33,10 +33,25 @@ for(const u of scripts){
   for(const candidate of candidates){try{const url=new URL(candidate,r.url);if(url.protocol==="https:"&&url.origin===new URL(PAGE).origin){endpoint=url;console.log("GRAPHQL_ENDPOINT",safe(url.href));break;}}catch{}}
  }catch(e){console.log("SCRIPT_ERROR",safe(u.pathname),safe(e.message));}
 }
+const stationQuery=[
+"query DeltavilleStations {",
+' tags_data(clients: ["secretaria-de-defesa-civil"]) {',
+"  qualle_meteorologia { codigo name { general local } show timestamp position { bacia latitude longitude regiao altitude }",
+"   data {",
+"    rio { rio_nome { value } rio_nivel { value unit { value } } rio_nivel_tendencia { value show { value } } homologacao { relacao { valido { value } } } }",
+"    chuva { acumulado { h001 { value unit { value } } h003 { value unit { value } } h006 { value unit { value } } h024 { value unit { value } } h168 { value unit { value } } } }",
+"    temperatura { atual { value unit { value } } } umidade { atual { value unit { value } } } pressaoatmos { atual { value unit { value } } }",
+"    vento { velocidade_media { value unit { value } } velocidade_maxima { value unit { value } } }",
+"   }",
+"  }",
+" }",
+"}"
+].join("\n");
+
 if(query&&endpoint){
  let dataResponse,raw;
  try{
-  dataResponse=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,operationName:"Tags_data"}),redirect:"follow",signal:AbortSignal.timeout(20000)});
+  dataResponse=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:stationQuery,operationName:"DeltavilleStations"}),redirect:"follow",signal:AbortSignal.timeout(20000)});
   raw=await dataResponse.text();
  }catch(error){console.log("DATA_NETWORK_ERROR",safe(error?.cause?.code||error?.message||error));console.log("RESULT NETWORK_UNAVAILABLE_NO_DATA");process.exit(0);}
  console.log("DATA_HTTP_STATUS",dataResponse.status,"DATA_CONTENT_TYPE",safe(dataResponse.headers.get("content-type")),"DATA_DATE",safe(dataResponse.headers.get("date")));
