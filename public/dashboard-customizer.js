@@ -1,22 +1,19 @@
 /* v10.4 — resident-owned, persistent home dashboard */
 (() => {
   "use strict";
-  const DEFAULT_ORDER=["climate","river","status","weather","recent","map","community"];
+  const DEFAULT_ORDER=["climate","status","recent","map"];
   const DEFINITIONS=[
     {id:"climate",title:"Eventos climáticos",description:"Alertas e relatos de clima",selector:".home-events-section",wide:true},
-    {id:"river",title:"Rio Biguaçu",description:"Monitoramento hidrológico",selector:"#riverLevelCard",wide:true},
     {id:"status",title:"Situação da comunidade",description:"Resumo dos relatos ativos",selector:"#v8Status",wide:true},
-    {id:"weather",title:"Previsão do tempo",description:"Condições atuais e próximas 6 horas",selector:null,wide:false},
     {id:"recent",title:"Ocorrências recentes",description:"Últimos registros do bairro",selector:".v7-recent-panel",wide:false},
-    {id:"map",title:"Mapa do Deltaville",description:"Visualização dos pontos monitorados",selector:".home-map-section",wide:true},
-    {id:"community",title:"Agenda do Deltaville",description:"Eventos e atividades da comunidade",selector:".community-events-preview",wide:true}
+    {id:"map",title:"Mapa do Deltaville",description:"Visualização dos pontos monitorados",selector:".home-map-section",wide:true}
   ];
   const known=new Set(DEFINITIONS.map(x=>x.id));
   let order=[...DEFAULT_ORDER],hidden=[],editing=false,dragged=null,root=null,library=null;
   const $=(s,r=document)=>r.querySelector(s);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function normalize(value){
-    if(value?.version!==2)return {order:[...DEFAULT_ORDER],hidden:[]};
+    if(value?.version!==3)return {order:[...DEFAULT_ORDER],hidden:[]};
     const incoming=Array.isArray(value?.order)?value.order:[];
     const clean=incoming.filter((id,i)=>known.has(id)&&incoming.indexOf(id)===i);
     return {
@@ -29,6 +26,20 @@
     const dashboard=$(".v7-mobile-dashboard",home);
     if(!home||!dashboard)return null;
     const context=$(".v7-context-row",dashboard);
+    let pinned=$("#residentDashboardPinned",dashboard);
+    if(!pinned){
+      pinned=document.createElement("section");
+      pinned.id="residentDashboardPinned";
+      pinned.className="resident-dashboard-pinned";
+      context?.after(pinned);
+    }
+    const weatherSummary=$(".v7-summary-grid",dashboard);
+    const weatherDetails=$("#v7WeatherDetails",dashboard);
+    const riverPanel=$("#riverLevelCard",home);
+    const communityAgenda=$(".community-events-preview",home);
+    $(".home-events-section",home)?.classList.add("m12-priority-panel","m12-climate-events");
+    riverPanel?.classList.add("m12-priority-panel","m12-river-panel");
+    [weatherSummary,weatherDetails,riverPanel,communityAgenda].filter(Boolean).forEach(node=>pinned.append(node));
     let toolbar=$("#residentDashboardToolbar",home);
     if(!toolbar){
       toolbar=document.createElement("section");
@@ -43,7 +54,7 @@
       grid=document.createElement("div");
       grid.id="residentDashboardGrid";
       grid.className="resident-dashboard-grid";
-      context?.after(grid);
+      pinned.after(grid);
     }
     const map=new Map();
     for(const def of DEFINITIONS){
@@ -97,7 +108,7 @@
     if(!state.user?.id||state.user.is_anonymous===true)return;
     const {error}=await db.from("dashboard_preferences").upsert({
       user_id:state.user.id,
-      layout:{version:2,order,hidden},
+      layout:{version:3,order,hidden},
       updated_at:new Date().toISOString()
     },{onConflict:"user_id"});
     if(error){console.error("Dashboard preferences:",error);toast("Não foi possível salvar a organização do painel.");return;}

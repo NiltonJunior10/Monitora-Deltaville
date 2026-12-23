@@ -1,0 +1,26 @@
+/* Accessible, shared UI additions. New components are consolidated here. */
+.resident-dashboard-pinned{display:grid;gap:14px;min-width:0}
+.resident-dashboard-pinned>.v7-summary-grid{margin:0}
+.resident-dashboard-pinned>.river-level-card{margin:0}
+.resident-dashboard-pinned>.community-events-preview{margin:0}
+.accessibility-settings-card{display:grid;gap:12px;margin:14px 0}
+.accessibility-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--m10-line,#dfe7f0)}
+.accessibility-setting>span{display:grid;gap:3px}
+.accessibility-setting strong{font-size:13px;color:var(--m10-ink,#14263d)}
+.accessibility-setting small{font-size:11px;color:var(--m10-muted,#68788e)}
+.legacy-admin-contact{display:block;margin-top:8px;color:var(--m10-muted,#68788e);font-size:12px}
+.occurrence-owner-status{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.occurrence-owner-status button,.occurrence-report-button{min-height:36px;padding:8px 10px;border:1px solid var(--m10-line,#dfe7f0);border-radius:10px;background:var(--m10-paper,#fff);color:var(--m10-ink,#14263d);font-size:11px;font-weight:800}
+.occurrence-owner-status [data-mark-occurrence="resolved"]{border-color:#16865d;color:#14734f}
+.occurrence-report-button{margin-top:8px;color:#8d3b35}
+#accountDeletionStatus{display:block;margin-top:8px;color:var(--m10-muted,#68788e);font-size:11px}
+html.accessibility-large-text body{font-size:112.5%}
+html.accessibility-large-text .v7-summary-copy small,html.accessibility-large-text .v7-summary-copy>span,html.accessibility-large-text .info-card p,html.accessibility-large-text .community-event-content p{font-size:1.08em!important;line-height:1.5!important}
+html.accessibility-large-text button,html.accessibility-large-text input,html.accessibility-large-text select,html.accessibility-large-text textarea{font-size:1.05em}
+html.accessibility-high-contrast{--m10-bg:#fff;--m10-paper:#fff;--m10-ink:#000;--m10-muted:#202020;--m10-line:#444;--m10-blue:#003f8c;--m10-cyan:#005d68}
+html.accessibility-high-contrast[data-theme="dark"]{--m10-bg:#000;--m10-paper:#080808;--m10-ink:#fff;--m10-muted:#f0f0f0;--m10-line:#c5c5c5;--m10-blue:#a9ccff;--m10-cyan:#80f0f5}
+html.accessibility-high-contrast .status-pill,html.accessibility-high-contrast .v8-status{border:2px solid currentColor!important}
+html.accessibility-high-contrast button:focus-visible,html.accessibility-high-contrast a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffbf00!important;outline-offset:3px!important}
+html.accessibility-simple .home-map-section,html.accessibility-simple .desktop-bottom-grid,html.accessibility-simple .desktop-monitor-card,html.accessibility-simple .v7-recent-panel{display:none!important}
+html.accessibility-simple .resident-dashboard-toolbar{display:none!important}
+@media(max-width:600px){.resident-dashboard-pinned{gap:11px}.accessibility-setting strong{font-size:14px}.occurrence-owner-status button,.occurrence-report-button{min-height:40px}}

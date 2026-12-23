@@ -5165,3 +5165,15 @@ html[data-theme="dark"] .form textarea{color:#EEF5FC}
   .desktop-monitoring-list span{font-size:13px!important}
   .desktop-monitoring-list b{font-size:12px!important}
 }
+
+
+/* Segurança P0.1 — atalhos oficiais de emergência */
+.emergency-contacts{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--line,#d8e1ea);border-radius:16px;background:var(--surface,#fff);color:var(--text,#172b42)}
+.emergency-contacts-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.emergency-contacts-copy strong{font-size:14px;font-weight:800}
+.emergency-contacts-copy span{font-size:12px;line-height:1.35;color:var(--muted,#63758a)}
+.emergency-contact-link{display:flex;min-width:76px;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 10px;border:1px solid #d84a4a;border-radius:12px;background:#fff7f7;color:#a52626;text-decoration:none}
+.emergency-contact-link b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.emergency-contact-link span{font-size:10px;font-weight:700}
+.emergency-contact-link:focus-visible{outline:3px solid #245e9a;outline-offset:2px}
+@media(max-width:520px){.emergency-contacts{gap:8px;padding:12px}.emergency-contacts-copy span{font-size:11px}.emergency-contact-link{min-width:62px;padding:8px 6px}}
