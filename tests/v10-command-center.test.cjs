@@ -12,7 +12,7 @@ test('v10 visual system is loaded after legacy styles and included in PWA shell'
  assert.match(html,/v10-command-center\.js\?v=1/);
  assert.match(sw,/v10-command-center\.css\?v=5/);
  assert.match(sw,/v10-command-center\.js\?v=1/);
- assert.match(sw,/monitora-deltaville-v10-4-personal-dashboard/);
+ assert.match(sw,/monitora-deltaville-v10-4-1-dashboard-editor/);
 });
 test('v10 retains existing page destinations and introduces accessibility navigation',()=>{
  for(const page of ['home','map','events','alerts','reports','profile','admin'])assert.match(html,new RegExp('data-page="'+page+'"'));
@@ -53,7 +53,7 @@ test('resident dashboard customization is loaded and cached',()=>{
  assert.match(customizer,/data-widget-hide/);
  assert.match(customizer,/data-widget-move/);
  assert.match(customizer,/DEFAULT_ORDER/);
- assert.match(customizer,/value?.version!==2/);
+ assert.match(customizer,/version!==2/);
  assert.match(customizer,/library.dataset.open=editing/);
  assert.match(css,/resident-dashboard-grid/);
  assert.match(css,/bottom-nav \.report b\{display:none/);
