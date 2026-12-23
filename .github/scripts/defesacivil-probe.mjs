@@ -38,7 +38,19 @@ if(query&&endpoint){
  const raw=await dataResponse.text();
  console.log("DATA_HTTP_STATUS",dataResponse.status,"DATA_CONTENT_TYPE",safe(dataResponse.headers.get("content-type")),"DATA_DATE",safe(dataResponse.headers.get("date")));
  if(dataResponse.status===403){console.log("RESULT STOP_403 — consulta GraphQL recusada; nenhuma estação será integrada.");process.exit(0);}
- if(dataResponse.ok){try{const payload=JSON.parse(raw);if(payload.errors)console.log("GRAPHQL_ERRORS",safe(JSON.stringify(payload.errors)));inspect(payload.data||payload);console.log("DATA_SAMPLE",safe(JSON.stringify(payload.data||payload)));}catch{console.log("DATA_RESPONSE_NOT_JSON",safe(raw.slice(0,1500)));}}
+ if(dataResponse.ok){try{
+  const payload=JSON.parse(raw);if(payload.errors)console.log("GRAPHQL_ERRORS",safe(JSON.stringify(payload.errors)));
+  const stations=payload.data?.tags_data?.qualle_meteorologia||[];
+  const normalize=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+  const targets=stations.filter(st=>/biguaçu|biguaçu|antonio carlos|antônio carlos/.test(normalize([st.name?.general,st.name?.local,st.name?.prefix,st.codigo].join(" "))));
+  console.log("STATION_COUNT",stations.length,"TARGET_STATION_MATCHES",targets.length);
+  const output=targets.length?targets:stations.slice(0,20);
+  for(const st of output){
+    const d=st.data||{},rain=d.chuva?.acumulado||{};
+    const metric=(obj)=>({value:obj?.value??null,unit:obj?.unit?.value??obj?.unit??null,show:obj?.show?.value??obj?.show??null,format:obj?.format?.value??obj?.format??null});
+    console.log("STATION",JSON.stringify({code:st.codigo,name:st.name,show:st.show,timestamp:st.timestamp,position:st.position,riverName:d.rio?.rio_nome?.value,riverLevel:metric(d.rio?.rio_nivel),riverTrend:metric(d.rio?.rio_nivel_tendencia),rain:{h001:metric(rain.h001),h003:metric(rain.h003),h006:metric(rain.h006),h024:metric(rain.h024),h168:metric(rain.h168)},temperature:metric(d.temperatura?.atual),humidity:metric(d.umidade?.atual),pressure:metric(d.pressaoatmos?.atual),windMean:metric(d.vento?.velocidade_media),windMax:metric(d.vento?.velocidade_maxima),valid:d.rio?.homologacao?.relacao?.valido?.value??null}));
+  }
+ }catch{console.log("DATA_RESPONSE_NOT_JSON",safe(raw.slice(0,1500)));}}
  else console.log("DATA_RESPONSE_ERROR",safe(raw.slice(0,1000)));
 }else{
  console.log("QUERY_NOT_SENT",query?"GraphQL endpoint not identified from public bundle":"Tags_data operation not found in public bundle");
