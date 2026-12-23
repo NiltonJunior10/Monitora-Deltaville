@@ -538,7 +538,7 @@ async function loadRiverStatus(){
     saveSnapshot();
   }catch(e){
     console.warn("Rio Biguaçu:",e);
-    state.riverStatus={...(state.riverStatus||{latest:null,status:"unknown",trend:"unknown",series:[]}),connection_state:"unavailable"};
+    state.riverStatus={latest:null,status:"unknown",trend:"unknown",series:[],connection_state:"unavailable"};
   }
   renderRiverStatus();
   renderSources();
