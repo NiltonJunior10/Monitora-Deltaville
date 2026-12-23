@@ -1,10 +1,8 @@
--- Rollback v10.8.0: disable confirmations but preserve table and submitted rows.
+-- Rollback v10.8.0: disable new confirmations but preserve submitted records.
 begin;
-revoke all on function public.confirm_occurrence_active(uuid) from public,anon,authenticated;
-revoke all on function public.occurrence_confirmation_counts(uuid[]) from public,anon,authenticated;
-drop function if exists public.confirm_occurrence_active(uuid);
-drop function if exists public.occurrence_confirmation_counts(uuid[]);
+drop policy if exists occurrence_confirmations_insert_own on public.occurrence_confirmations;
 drop policy if exists occurrence_confirmations_read_own on public.occurrence_confirmations;
 revoke all on public.occurrence_confirmations from public,anon,authenticated;
--- Keep the RLS-enabled table and rows for audit/re-activation; do not DROP TABLE.
+-- Keep the RLS-enabled table, unique constraint, index and rows for audit/re-activation.
+-- Do not DROP TABLE: existing confirmations are retained.
 commit;
