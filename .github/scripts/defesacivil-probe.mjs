@@ -1,5 +1,5 @@
 const PAGE="https://monitoramento.defesacivil.sc.gov.br/mapa";
-const safe=v=>String(v??"").replace(/[\r\n\t]+/g," ").slice(0,1200);
+const safe=v=>String(v??"").replace(/[\r\n\t]+/g," ").slice(0,8000);
 function inspect(v,p="",depth=0){
  if(v===null||depth>7)return;
  if(typeof v!=="object"){if(/timestamp|measured|updated|date|unit|unidade|level|rain|precip|humidity|temperature|wind|pressure|value|valor/i.test(p))console.log("DATA_FIELD",safe(p),"VALUE",safe(v));return;}
@@ -53,7 +53,7 @@ if(query&&endpoint){
     if(!targets.length){console.log("STATION_INDEX",JSON.stringify({code:st.codigo,name:st.name,region:st.position?.regiao,basin:st.position?.bacia,lat:st.position?.latitude,lon:st.position?.longitude,timestamp:st.timestamp}));continue;}
     const d=st.data||{},rain=d.chuva?.acumulado||{};
     const metric=(obj)=>({value:obj?.value??null,unit:obj?.unit?.value??obj?.unit??null,show:obj?.show?.value??obj?.show??null,format:obj?.format?.value??obj?.format??null});
-    console.log("STATION",JSON.stringify({code:st.codigo,name:st.name,show:st.show,timestamp:st.timestamp,position:st.position,riverName:d.rio?.rio_nome?.value,riverLevel:metric(d.rio?.rio_nivel),riverTrend:metric(d.rio?.rio_nivel_tendencia),rain:{h001:metric(rain.h001),h003:metric(rain.h003),h006:metric(rain.h006),h024:metric(rain.h024),h168:metric(rain.h168)},temperature:metric(d.temperatura?.atual),humidity:metric(d.umidade?.atual),pressure:metric(d.pressaoatmos?.atual),windMean:metric(d.vento?.velocidade_media),windMax:metric(d.vento?.velocidade_maxima),valid:d.rio?.homologacao?.relacao?.valido?.value??null}));
+    console.log("STATION",JSON.stringify({code:st.codigo,name:st.name,show:st.show,timestamp:st.timestamp,position:st.position,riverName:d.rio?.rio_nome?.value,riverLevel:metric(d.rio?.rio_nivel),riverTrend:metric(d.rio?.rio_nivel_tendencia),rain:{h001:metric(rain.h001),h003:metric(rain.h003),h006:metric(rain.h006),h024:metric(rain.h024),h048:metric(rain.h048),h168:metric(rain.h168)},temperature:metric(d.temperatura?.atual),humidity:metric(d.umidade?.atual),pressure:metric(d.pressaoatmos?.atual),windMean:metric(d.vento?.velocidade_media),windMax:metric(d.vento?.velocidade_maxima),valid:d.rio?.homologacao?.relacao?.valido?.value??null}));
   }
  }catch{console.log("DATA_RESPONSE_NOT_JSON",safe(raw.slice(0,1500)));}}
  else console.log("DATA_RESPONSE_ERROR",safe(raw.slice(0,1000)));
