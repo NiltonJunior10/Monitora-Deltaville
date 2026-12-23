@@ -7,7 +7,7 @@ test('demo is self-contained and makes no Supabase or network calls at runtime',
  assert.match(html,/DADOS FICTÍCIOS/);assert.match(html,/não oficial/i);
  assert.doesNotMatch(html,/<script[^>]+src=/i);assert.doesNotMatch(html,/<link[^>]+href=["']https?:/i);
  assert.doesNotMatch(html,/<(?:img|iframe)[^>]+src=["']https?:/i);
- const script=html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1];assert.ok(script);
+ const scriptStart=html.indexOf('<script>');const scriptEnd=html.indexOf('</script>',scriptStart);const script=html.slice(scriptStart+8,scriptEnd);assert.ok(scriptStart>=0&&scriptEnd>scriptStart);
  let networkCalls=0;const listeners={};const count={textContent:'3'},feedback={textContent:''};
  const button={disabled:false,textContent:'',addEventListener:(name,fn)=>{listeners[name]=fn;}};
  const document={querySelector:(selector)=>selector==='[data-confirm]'?button:selector==='#count'?count:selector==='#feedback'?feedback:null};
