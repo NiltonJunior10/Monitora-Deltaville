@@ -532,6 +532,7 @@ async function startSignedInApp(){
   initMaps();
   await loadDataSafe();
   renderAll();
+  await window.initResidentDashboard?.();
   subscribeRealtime();
   loadCachedWeather();
   loadWeather();
