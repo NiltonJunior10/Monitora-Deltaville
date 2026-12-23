@@ -88,3 +88,7 @@ A função `river-biguacu-sync` foi atualizada para reproduzir cabeçalhos AJAX 
 ## v10.0.0 — Central de monitoramento comunitário
 
 A versão 10 introduz um sistema visual completo, com identidade de central cívica de monitoramento: navegação desktop em azul profundo, painel de situação com estados de risco, cartões de leitura rápida, mapa em espaço de trabalho, formulários e cartões padronizados, acessibilidade e responsividade. A camada visual preserva os IDs e fluxos existentes para manter compatibilidade com autenticação, Supabase, Leaflet, ocorrências, clima, notificações e agenda. Os arquivos principais são `public/v10-command-center.css` e `public/v10-command-center.js`.
+
+
+### v10.1.0 — foco em prevenção
+A tela inicial prioriza os três sinais úteis para o morador: previsão de chuva, situação do Rio Biguaçu e relatos ativos. Inclui atalhos diretos para mapa, novo relato e alertas; elimina painéis duplicados e identifica explicitamente quando não há medição hidrológica oficial válida.
