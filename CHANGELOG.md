@@ -313,3 +313,12 @@ As bibliotecas externas permanecem em URLs versionadas porque o ambiente recusou
 - Removidos painéis de situação e atalhos duplicados da página inicial.
 - Situação renomeada para deixar explícito que representa os relatos comunitários, não uma garantia de segurança hidrológica.
 - Aviso contextual no painel do Rio Biguaçu quando não há medição oficial válida.
+
+
+## v10.3.0 — 2026-12-23
+
+- Eventos climáticos movidos para o início do painel, logo após a identificação da região.
+- Monitoramento do Rio Biguaçu mantido em seguida, antes do painel de situação comunitária.
+- Agenda social reposicionada para não ocupar o topo da área de prevenção.
+- Botão Registrar ocorrência centralizado na navegação inferior mobile, com os demais atalhos distribuídos simetricamente.
+- Cache do PWA renovado para forçar a atualização da estrutura da página inicial.
