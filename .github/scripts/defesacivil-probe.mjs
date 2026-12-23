@@ -34,8 +34,11 @@ for(const u of scripts){
  }catch(e){console.log("SCRIPT_ERROR",safe(u.pathname),safe(e.message));}
 }
 if(query&&endpoint){
- const dataResponse=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,operationName:"Tags_data"}),redirect:"follow",signal:AbortSignal.timeout(20000)});
- const raw=await dataResponse.text();
+ let dataResponse,raw;
+ try{
+  dataResponse=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,operationName:"Tags_data"}),redirect:"follow",signal:AbortSignal.timeout(20000)});
+  raw=await dataResponse.text();
+ }catch(error){console.log("DATA_NETWORK_ERROR",safe(error?.cause?.code||error?.message||error));console.log("RESULT NETWORK_UNAVAILABLE_NO_DATA");process.exit(0);}
  console.log("DATA_HTTP_STATUS",dataResponse.status,"DATA_CONTENT_TYPE",safe(dataResponse.headers.get("content-type")),"DATA_DATE",safe(dataResponse.headers.get("date")));
  if(dataResponse.status===403){console.log("RESULT STOP_403 — consulta GraphQL recusada; nenhuma estação será integrada.");process.exit(0);}
  if(dataResponse.ok){try{

@@ -9,7 +9,7 @@ const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,
 const endpoint="https://monitoramento.defesacivil.sc.gov.br/graphql";
 const query=[
 "query DeltavilleStations {",
-" tags_data(clients: [\\"secretaria-de-defesa-civil\\"]) {",
+' tags_data(clients: ["secretaria-de-defesa-civil"]) {',
 "  qualle_meteorologia { codigo name { general local } show timestamp position { bacia latitude longitude regiao altitude }",
 "   data {",
 "    rio { rio_nome { value } rio_nivel { value unit { value } } rio_nivel_tendencia { value show { value } } homologacao { relacao { valido { value } } } }",
