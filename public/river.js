@@ -484,13 +484,14 @@ function renderRiverStatus(){
 
   const connection=d?.connection_state||"source_not_configured";
   const latest=d?.latest||null;
+  const currentReading=latest && !latest.stale && connection==="ok" ? latest : null;
   const status=d?.status||"unknown";
-  const dataUnavailable=!latest || Boolean(latest.stale) || ["unavailable","degraded","no_data","source_not_configured"].includes(connection);
+  const dataUnavailable=!currentReading || ["unavailable","degraded","no_data","source_not_configured"].includes(connection);
   badge.className=`river-status-badge ${dataUnavailable?"unknown":status}`;
-  badge.textContent=latest?.stale?"DADO DESATUALIZADO":(["unavailable","degraded"].includes(connection)?"FONTE INDISPONÍVEL":!latest?"SEM MEDIÇÃO":riverStatusLabel(status));
-  renderDesktopRiverSummary(d,dataUnavailable?"unknown":status,latest);
+  badge.textContent=latest?.stale?"DADO DESATUALIZADO":(["unavailable","degraded"].includes(connection)?"FONTE INDISPONÍVEL":!currentReading?"SEM LEITURA ATUAL":riverStatusLabel(status));
+  renderDesktopRiverSummary(d,dataUnavailable?"unknown":status,currentReading);
 
-  if(latest){
+  if(currentReading){
     value.textContent=`${Number(latest.level_m).toFixed(2).replace(".",",")} m`;
     if($("#v7RiverLevel"))$("#v7RiverLevel").textContent=value.textContent;
     const delta=MonitoraCore.riverDelta(d?.series||[]);
@@ -524,8 +525,8 @@ function renderRiverStatus(){
     updated.textContent=connection==="source_not_configured"
       ?"Backend pronto; ingestão automática permanece desativada até validar o endpoint oficial."
       :"Aguardando nova medição.";
-    fresh.textContent="Nenhuma medição armazenada.";
-    renderRiverChart([]);
+    fresh.textContent=latest?`Última observação histórica: ${riverFreshnessText(latest)}. A leitura não é considerada atual.`:"Nenhuma medição armazenada.";
+    renderRiverChart(d?.series||[]);
   }
 }
 async function loadRiverStatus(){
