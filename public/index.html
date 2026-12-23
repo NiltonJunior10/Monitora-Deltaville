@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="sidebar-desktop.css?v=758">
   <link rel="stylesheet" href="redesign.css?v=3">
   <link rel="stylesheet" href="v9-experience.css?v=1">
-  <link rel="stylesheet" href="v10-command-center.css?v=3">
+  <link rel="stylesheet" href="v10-command-center.css?v=4">
   <script src="theme-init.js?v=702"></script>
   <title>Monitora Deltaville</title>
 </head>
@@ -112,7 +112,7 @@
         </div>
         <p>Juntos por um<br><strong>Deltaville mais seguro</strong><br>e bem cuidado.</p>
         <span class="desktop-community-accent" aria-hidden="true"></span>
-        <small>Monitora Deltaville<br>v10.2.0</small>
+        <small>Monitora Deltaville<br>v10.3.0</small>
       </div>
     </aside>
     <header class="topbar">
@@ -1381,19 +1381,28 @@
   <script src="v10-command-center.js?v=1"></script>
   <script>
     (() => {
-      const dashboard = document.querySelector(".v7-mobile-dashboard");
-      if (!dashboard) return;
-      const firstStatus = dashboard.querySelector(".v8-status");
-      const climateEvents = document.querySelector(".home-events-section");
-      const riverPanel = document.querySelector("#riverLevelCard");
-      if (climateEvents && firstStatus) {
+      const home = document.querySelector('.page[data-page="home"]');
+      const dashboard = home?.querySelector(".v7-mobile-dashboard");
+      if (!home || !dashboard) return;
+
+      const context = dashboard.querySelector(".v7-context-row");
+      const climateEvents = home.querySelector(".home-events-section");
+      const riverPanel = home.querySelector("#riverLevelCard");
+      const communityAgenda = home.querySelector(".community-events-preview");
+      const status = dashboard.querySelector(".v8-status");
+
+      // Ordem prioritária: contexto, eventos climáticos, Rio Biguaçu e situação comunitária.
+      if (climateEvents) {
         climateEvents.classList.add("m12-priority-panel", "m12-climate-events");
-        dashboard.insertBefore(climateEvents, firstStatus);
+        dashboard.insertBefore(climateEvents, status || context?.nextElementSibling || null);
       }
-      if (riverPanel && firstStatus) {
+      if (riverPanel) {
         riverPanel.classList.add("m12-priority-panel", "m12-river-panel");
-        dashboard.insertBefore(riverPanel, firstStatus);
+        dashboard.insertBefore(riverPanel, status || null);
       }
+
+      // A agenda social não deve ocupar o topo do painel de prevenção.
+      if (communityAgenda) home.appendChild(communityAgenda);
     })();
   </script>
  </body>
