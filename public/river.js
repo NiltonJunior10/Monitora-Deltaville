@@ -494,10 +494,10 @@ function renderDefesaCivilStations(){
   const host=document.getElementById("defesacivilStations");if(!host)return;
   const stations=state.defesacivilStations||[];
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const metric=value=>{
+  const metric=(value,unit)=>{
     if(value?.value==null)return "Sem medição";
     const number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2}).format(Number(value.value));
-    return value.unit?number+" "+esc(value.unit):number+" · unidade não informada pela fonte";
+    return number+(unit?" "+unit:"");
   };
   if(!stations.length){
     host.innerHTML=state.defesacivilStationsError
@@ -511,19 +511,26 @@ function renderDefesaCivilStations(){
       const age=date&&!Number.isNaN(date.getTime())?Date.now()-date.getTime():Infinity;
       const stale=age>60*60*1000;
       const time=date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(date):"Horário não informado";
-      const status=stale?"Medição desatualizada":st.valid===true?"Validação indicada pela fonte":"Validação não informada";
+      const value=(v,u)=>stale?"Sem dados atuais":metric(v,u);
+      const status=stale?"Sem dados atuais":st.valid===true?"Validação indicada pela fonte":"Validação não informada";
       return '<article class="defesacivil-station">'+
         '<div class="defesacivil-station-title"><b>'+esc(st.name)+'</b><span>'+esc(st.code)+'</span></div>'+
         '<small>'+esc(st.position?.bacia||"Bacia não informada")+' · '+esc(st.position?.regiao||"Região não informada")+'</small>'+
         '<div class="defesacivil-station-metrics">'+
-          '<div><span>Nível do rio</span><strong>'+metric(st.river_level)+'</strong></div>'+
-          '<div><span>Chuva 1h</span><strong>'+metric(st.rainfall?.h1)+'</strong></div>'+
-          '<div><span>Chuva 3h</span><strong>'+metric(st.rainfall?.h3)+'</strong></div>'+
-          '<div><span>Chuva 6h</span><strong>'+metric(st.rainfall?.h6)+'</strong></div>'+
-          '<div><span>Chuva 24h</span><strong>'+metric(st.rainfall?.h24)+'</strong></div>'+
-          '<div><span>Chuva 7d</span><strong>'+metric(st.rainfall?.h168)+'</strong></div>'+
+          '<div><span>Nível do rio</span><strong>'+value(st.river_level,"m")+'</strong></div>'+
+          '<div><span>Chuva 1h</span><strong>'+value(st.rainfall?.h1,"mm")+'</strong></div>'+
+          '<div><span>Chuva 3h</span><strong>'+value(st.rainfall?.h3,"mm")+'</strong></div>'+
+          '<div><span>Chuva 6h</span><strong>'+value(st.rainfall?.h6,"mm")+'</strong></div>'+
+          '<div><span>Chuva 24h</span><strong>'+value(st.rainfall?.h24,"mm")+'</strong></div>'+
+          '<div><span>Chuva 48h</span><strong>'+value(st.rainfall?.h48,"mm")+'</strong></div>'+
+          '<div><span>Chuva 7d</span><strong>'+value(st.rainfall?.h168,"mm")+'</strong></div>'+
+          '<div><span>Temperatura</span><strong>'+value(st.temperature,"°C")+'</strong></div>'+
+          '<div><span>Umidade relativa</span><strong>'+value(st.humidity,"%")+'</strong></div>'+
+          '<div><span>Pressão atmosférica</span><strong>'+value(st.pressure,"hPa")+'</strong></div>'+
+          '<div><span>Vento médio</span><strong>'+value(st.wind_mean,"km/h")+'</strong></div>'+
+          '<div><span>Vento máximo</span><strong>'+value(st.wind_max,"km/h")+'</strong></div>'+
         '</div>'+
-        '<div class="defesacivil-station-foot"><span>'+status+'</span><span>Observação: '+time+'</span></div>'+
+        '<div class="defesacivil-station-foot"><span>'+status+'</span><span>Última observação: '+time+'</span></div>'+
       '</article>';
     }).join("");
 }
