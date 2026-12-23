@@ -19,7 +19,7 @@ test('home exposes official emergency call shortcuts', () => {
 
 test('PWA cache version is invalidated for the security release', () => {
   const sw = read('public/service-worker.js');
-  assert.match(sw, /monitora-deltaville-release-10-7/);
+  assert.match(sw, /monitora-deltaville-release-10-8/);
   assert.match(sw, /styles\.css\?v=758/);
 });
 
