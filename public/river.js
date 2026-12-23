@@ -490,6 +490,7 @@ function renderRiverStatus(){
 }
 
 function renderDefesaCivilStations(){
+  if(typeof document==="undefined"||typeof document.getElementById!=="function")return;
   const host=document.getElementById("defesacivilStations");if(!host)return;
   const stations=state.defesacivilStations||[];
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));

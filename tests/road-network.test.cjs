@@ -56,6 +56,6 @@ test('new lane selection round trips through stored ratios',()=>{
 test('offline shell includes the road module before app startup',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const sw=fs.readFileSync(path.join(__dirname,'../public/service-worker.js'),'utf8');
-  assert.ok(html.indexOf('road-network.js?v=756')<html.indexOf('app.js?v=782'));
+  assert.ok(html.indexOf('road-network.js?v=756')<html.indexOf('app.js?v=783'));
   assert.ok(sw.includes('"./road-network.js?v=756"'));
 });

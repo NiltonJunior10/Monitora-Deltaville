@@ -12,7 +12,7 @@ function extractOperation(source,name){
  for(let i=open;i<source.length;i++){const ch=source[i];if(inString){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch==='"')inString=false;continue;}if(ch==='"'){inString=true;continue;}if(ch==="{")depth++;else if(ch==="}"&&--depth===0)return source.slice(start,i+1);}
  return null;
 }
-const r=await fetch(PAGE,{redirect:"follow",signal:AbortSignal.timeout(20000)}),body=await r.text();
+let r,body;try{r=await fetch(PAGE,{redirect:"follow",signal:AbortSignal.timeout(20000)});body=await r.text();}catch(error){console.log("NETWORK_ERROR",safe(error?.cause?.code||error?.message||error));console.log("RESULT NETWORK_UNAVAILABLE_NO_DATA");process.exit(0);}
 console.log("PAGE_REQUEST",PAGE,"HTTP_STATUS",r.status,"FINAL_URL",safe(r.url),"CONTENT_TYPE",safe(r.headers.get("content-type")),"DATE",safe(r.headers.get("date")),"LAST_MODIFIED",safe(r.headers.get("last-modified")));
 if(r.status===403){console.log("RESULT STOP_403 — nenhuma estação será integrada.");process.exit(0);}
 if(!r.ok){console.log("RESULT HTTP_ERROR — nenhuma estação será integrada.");process.exit(0);}
