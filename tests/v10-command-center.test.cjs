@@ -12,7 +12,7 @@ test('v10 visual system is loaded after legacy styles and included in PWA shell'
  assert.match(html,/v10-command-center\.js\?v=1/);
  assert.match(sw,/v10-command-center\.css\?v=2/);
  assert.match(sw,/v10-command-center\.js\?v=1/);
- assert.match(sw,/monitora-deltaville-v10-command-center/);
+ assert.match(sw,/monitora-deltaville-v10-1-prevention/);
 });
 test('v10 retains existing page destinations and introduces accessibility navigation',()=>{
  for(const page of ['home','map','events','alerts','reports','profile','admin'])assert.match(html,new RegExp('data-page="'+page+'"'));
