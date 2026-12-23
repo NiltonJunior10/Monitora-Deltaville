@@ -96,3 +96,49 @@ A tela inicial prioriza os três sinais úteis para o morador: previsão de chuv
 
 ### v10.2.0 — prioridade climática e leitura hidrológica segura
 A tela inicial passa a exibir ocorrências climáticas e o painel do Rio Biguaçu antes dos demais indicadores. O registro de ocorrência fica centralizado no botão principal da navegação. Leituras hidrológicas antigas ou sem conexão validada deixam de aparecer como nível atual; o histórico permanece disponível com indicação de que não representa uma leitura em tempo real.
+
+
+## Release 10.7 — melhorias consolidadas em revisão
+
+Esta revisão está na branch `security-stage-1-hardening` e no PR #22. Não foi feito merge nem deploy. As migrações SQL estão versionadas para análise e **não foram executadas no Supabase de produção**.
+
+- Clima e Rio Biguaçu ficam em uma área fixa do painel; a agenda aparece logo abaixo. Os outros widgets continuam personalizáveis. A reorganização inline antiga foi removida.
+- Barra mobile com cinco ações: Início, Mapa, Registrar, Alertas e Perfil. A agenda continua acessível pela Home.
+- Acessibilidade: modo simples, texto maior e alto contraste, com preferências locais no aparelho.
+- Ocorrências próprias podem ser confirmadas como “Ainda acontecendo” ou “Já resolveu”. Moradores podem denunciar um relato; a administração tem uma fila de moderação.
+- Solicitações de exclusão de conta entram em fila administrativa. A solicitação **não apaga a conta nem os dados automaticamente**; a remoção exige verificação e procedimento separado.
+- O modo offline mantém a última cópia local identificada como salva/desatualizada. Envio de relatos, denúncias e pedidos de exclusão exige conexão; nada é apresentado como enviado sem resposta do servidor.
+- Fotos anexadas a ocorrências continuam visíveis a moradores autenticados. O perfil informa esse compartilhamento; restrição adicional exige decisão de produto e mudança de RLS.
+- A consolidação de CSS/JS é incremental: os novos controles foram separados em `accessibility.css` e `accessibility.js`; arquivos legados ainda precisam ser migrados por partes. O script inline que movia os painéis foi removido.
+
+### Estações da Defesa Civil de SC — bloqueio de validação
+
+A consulta GraphQL `Tags_data` do mapa oficial não pôde ser validada pelo servidor durante esta revisão: o ambiente não resolveu o DNS de `monitoramento.defesacivil.sc.gov.br`, então não houve status HTTP, esquema, campos, unidades ou horários para inspecionar. A integração não foi implementada com campos presumidos e nenhum cabeçalho de navegador foi falsificado. Até nova validação, o app deve direcionar o morador ao [mapa oficial da Defesa Civil de SC](https://monitoramento.defesacivil.sc.gov.br/mapa). A integração antiga da EPAGRI/CIRAM que simulava cabeçalhos de navegador não deve ser reutilizada para este endpoint.
+
+### Contato de recuperação
+
+Substituir `[CONTATO DA ADMINISTRAÇÃO A INFORMAR]` pelo canal oficial (telefone/WhatsApp/e-mail) antes de publicar.
+
+### Migrações e reversão
+
+- `supabase/sql/security-hardening-v10.4.1.sql` restringe grants diretos excessivos, sem revogar `service_role`.
+- `supabase/sql/security-hardening-v10.4.1.rollback.sql` restaura os grants anteriores de `anon` e `authenticated` sem apagar dados; use somente se a revisão decidir reverter essa restrição.
+- `supabase/sql/privacy-and-reporting-v10.5.0.sql` cria as filas de denúncias e solicitações de exclusão com RLS.
+- `supabase/sql/privacy-and-reporting-v10.5.0.rollback.sql` revoga os grants e remove as policies novas, mas preserva tabelas e registros. Não use `DROP TABLE` como rollback.
+
+A aplicação das migrações requer revisão manual do schema. Nenhuma migração foi aplicada nesta revisão.
+
+### Testes automatizados
+
+O CI da branch executa `pnpm run check` e `pnpm test` em cada atualização do PR. Registre o resultado do commit mais recente no PR antes da publicação.
+
+### Teste manual no celular
+
+1. Abra o endereço publicado e atualize/feche/reabra o PWA para receber a nova versão do cache.
+2. Entre e confira a barra com cinco ações; a Home deve mostrar clima e rio fixos, com agenda logo abaixo.
+3. Em Perfil, alterne Modo simples, Texto maior e Alto contraste; feche e reabra o app e confirme que as preferências permanecem neste aparelho.
+4. Abra um relato seu e teste “Ainda acontecendo” e “Já resolveu”. Em um relato de outro morador, teste “Denunciar”.
+5. Em Perfil, envie uma solicitação de exclusão de teste somente em homologação; confirme que aparece na fila administrativa e que a conta continua ativa.
+6. Com o app carregado, ative modo avião. A cópia salva deve ser identificada como offline/desatualizada; tentar enviar relato/denúncia/pedido deve informar que é necessário reconectar.
+7. Confirme que o mapa mostra aviso quando Leaflet não carrega e que 199/193 abrem os discadores.
+8. A versão desta branch ainda não está publicada; execute os testes apenas em homologação até o merge/deploy autorizado.

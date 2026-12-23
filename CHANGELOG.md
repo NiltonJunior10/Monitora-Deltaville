@@ -1,3 +1,19 @@
+## v10.7.0 — 2026-12-23 (em revisão; não publicado)
+
+- Clima e Rio Biguaçu fixos no topo; agenda logo abaixo; widgets restantes personalizáveis.
+- Removido o script inline que reorganizava o DOM; dashboard-customizer mantém apenas os widgets opcionais.
+- Navegação mobile simplificada para cinco ações.
+- Preferências locais de acessibilidade: modo simples, texto maior e alto contraste.
+- Moradores podem confirmar se ocorrência própria continua ativa ou já foi resolvida.
+- Denúncias e solicitações de exclusão com filas administrativas protegidas por RLS; solicitação de exclusão não remove dados automaticamente.
+- Modo offline mantém cópias locais identificadas como não atuais; envios continuam bloqueados sem conexão.
+- Fonte e horário de atualização dos relatos aparecem no painel de fontes.
+- Cache PWA atualizado; chamadas `/api/` não são servidas por cache stale do Service Worker.
+- PIN de login permanece mascarado, sem botão de exibição extra; atalhos 199 e 193 permanecem visíveis.
+- Migrações de segurança, denúncias e privacidade preparadas com reversão sem apagar registros.
+- Integração GraphQL das estações da Defesa Civil ficou pendente: o servidor não conseguiu resolver DNS do domínio para validar status, campos, unidades e horários. Nenhum dado de estação foi inventado.
+- Contato de recuperação permanece como `[CONTATO DA ADMINISTRAÇÃO A INFORMAR]`.
+
 ## v10.2.0 — 2026-12-23
 
 - Eventos climáticos e ocorrências ativas movidos para o topo da tela inicial.
