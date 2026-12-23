@@ -435,46 +435,6 @@ function bindRiverWindowControls(){
   });
 }
 
-function renderDesktopRiverSummary(d,status,latest){
-  const value=$("#desktopRiverLevel");
-  const deltaEl=$("#desktopRiverDelta");
-  const statusEl=$("#desktopRiverStatus");
-  const updated=$("#desktopRiverUpdated");
-  if(!value||!deltaEl||!statusEl||!updated)return;
-
-  const sourceDegraded=d?.connection_state!=="ok";
-  statusEl.className=`desktop-river-status ${latest?.stale||sourceDegraded?"stale":"updated"}`;
-  statusEl.textContent=latest
-    ?`${latest.stale||sourceDegraded?"DADO DESATUALIZADO • ":"Última atualização: "}${formatRiverTime(latest.measured_at)}`
-    :"Sem leitura recente disponível";
-
-  const scaleMarker=$("#desktopRiverScaleMarker");
-  if(!latest){
-    value.textContent="—";
-    deltaEl.textContent="Aguardando dados";
-    updated.textContent="Última medição: —";
-    if(scaleMarker)scaleMarker.style.setProperty("--river-pct","0%");
-    return;
-  }
-
-  value.textContent=`${Number(latest.level_m).toFixed(2).replace(".",",")} m`;
-  const delta1h=MonitoraCore.riverDelta(d?.series||[]);
-  if(delta1h===null){
-    deltaEl.className="desktop-river-delta unknown";
-    deltaEl.textContent="Tendência 1h indisponível";
-  }else{
-    const trendValue=Math.abs(delta1h.value)<=0.02?"stable":delta1h.value>0?"rising":"falling";
-    const trendLabel=trendValue==="rising"?"↑ Subindo":trendValue==="falling"?"↓ Baixando":"→ Estável";
-    deltaEl.className=`desktop-river-delta ${trendValue}`;
-    deltaEl.textContent=`${trendLabel} • ${formatRiverDelta(delta1h.value)} (1h)`;
-  }
-  updated.textContent=`Última medição: ${formatRiverTime(latest.measured_at)}`;
-  if(scaleMarker){
-    const pct=Math.max(0,Math.min(100,(Number(latest.level_m)/5)*100));
-    scaleMarker.style.setProperty("--river-pct",`${pct.toFixed(1)}%`);
-  }
-}
-
 function renderRiverStatus(){
   const d=state.riverStatus;
   const badge=$("#riverStatusBadge");
@@ -485,11 +445,10 @@ function renderRiverStatus(){
   const connection=d?.connection_state||"source_not_configured";
   const latest=d?.latest||null;
   const currentReading=latest && !latest.stale && connection==="ok" ? latest : null;
-  const status=d?.status||"unknown";
+  const status=d?.thresholds?.official===true?(d?.status||"unknown"):"unknown";
   const dataUnavailable=!currentReading || ["unavailable","degraded","no_data","source_not_configured"].includes(connection);
   badge.className=`river-status-badge ${dataUnavailable?"unknown":status}`;
   badge.textContent=latest?.stale?"DADO DESATUALIZADO":(["unavailable","degraded"].includes(connection)?"FONTE INDISPONÍVEL":!currentReading?"SEM LEITURA ATUAL":riverStatusLabel(status));
-  renderDesktopRiverSummary(d,dataUnavailable?"unknown":status,currentReading);
 
   if(currentReading){
     value.textContent=`${Number(latest.level_m).toFixed(2).replace(".",",")} m`;
@@ -508,7 +467,7 @@ function renderRiverStatus(){
       variation.textContent=`${formatRiverDelta(delta.value)}${pct===null?"":` (${pct>0?"+":""}${pct.toFixed(1).replace(".",",")}%)`}`;
     }
     updated.textContent=latest.stale
-      ?`Dado desatualizado • ${formatRiverTime(latest.measured_at)}`
+      ?`Sem dados atuais • última medição: ${formatRiverTime(latest.measured_at)}`
       :`${formatRiverTime(latest.measured_at)} • consulta a cada ${d?.source?.polling_minutes||15} min`;
     fresh.textContent=dataUnavailable
       ?`Monitoramento sem atualização confiável • ${riverFreshnessText(latest)}`
@@ -518,13 +477,13 @@ function renderRiverStatus(){
     value.textContent="—";
     if($("#v7RiverLevel"))$("#v7RiverLevel").textContent="—";
     trend.className="river-trend unknown";
-    trend.textContent=connection==="source_not_configured"?"Fonte estruturada ainda não confirmada":"Sem medição disponível";
+    trend.textContent=latest?.measured_at?"Sem dados atuais":"Sem dados";
     if($("#v7RiverStatus"))$("#v7RiverStatus").textContent="Sem medição disponível";
     if($("#v7RiverDot"))$("#v7RiverDot").className="";
     variation.textContent="Variação em 1 hora: —";
     updated.textContent=connection==="source_not_configured"
       ?"Backend pronto; ingestão automática permanece desativada até validar o endpoint oficial."
-      :"Aguardando nova medição.";
+      :latest?.measured_at?`Sem dados atuais • última medição: ${formatRiverTime(latest.measured_at)}`:"Sem dados.";
     fresh.textContent=latest?`Última observação histórica: ${riverFreshnessText(latest)}. A leitura não é considerada atual.`:"Nenhuma medição armazenada.";
     renderRiverChart(d?.series||[]);
   }
@@ -538,7 +497,7 @@ async function loadRiverStatus(){
     saveSnapshot();
   }catch(e){
     console.warn("Rio Biguaçu:",e);
-    state.riverStatus={...(state.riverStatus||{latest:null,status:"unknown",trend:"unknown",series:[]}),connection_state:"unavailable"};
+    state.riverStatus={...(state.riverStatus||{}),latest:state.riverStatus?.latest||null,status:"unknown",trend:"unknown",series:state.riverStatus?.series||[],connection_state:"unavailable"};
   }
   renderRiverStatus();
   renderSources();

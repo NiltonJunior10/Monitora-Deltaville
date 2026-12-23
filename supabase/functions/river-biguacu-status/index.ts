@@ -48,7 +48,7 @@ Deno.serve(async (req:Request)=>{
     const latestTime=latest?new Date(latest.measured_at).getTime():null;
     const staleMinutes=latest?Math.max(0,(Date.now()-latestTime!)/60000):null;
     const receivedAgeMinutes=latest?Math.max(0,(Date.now()-new Date(latest.received_at).getTime())/60000):null;
-    const stale=latest?staleMinutes!>source.stale_after_minutes:true;
+    const stale=latest?staleMinutes!>Math.min(Number(source.stale_after_minutes||60),60):true;
 
     function nearestAround(msAgo:number,maxDiffMinutes:number){
       if(!latest||latestTime===null) return null;
@@ -68,7 +68,7 @@ Deno.serve(async (req:Request)=>{
     const trend=trendFrom(delta1h,Number(source.trend_stable_delta_m||0.02));
 
     let state="unknown";
-    if(latest && threshold?.enabled){
+    if(latest && threshold?.enabled && threshold?.is_official===true){
       const level=Number(latest.level_m);
       if(threshold.critical_level_m!=null && level>=Number(threshold.critical_level_m)) state="critical";
       else if(threshold.alert_level_m!=null && level>=Number(threshold.alert_level_m)) state="alert";
