@@ -172,7 +172,12 @@ html[data-theme="dark"] .bottom-nav .nav-item.active{background:#1b3650!importan
 /* v10.3 — keep the report action exactly on the navigation centerline */
 .bottom-nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;justify-content:stretch!important;position:fixed!important}
 .bottom-nav .nav-item{width:100%!important;min-width:0!important;flex:none!important;justify-self:stretch!important}
-.bottom-nav .report{position:absolute!important;left:50%!important;top:6px!important;transform:translateX(-50%)!important;z-index:2!important;margin-top:-19px!important}
+.bottom-nav [data-nav="home"]{grid-column:1!important}
+.bottom-nav [data-nav="map"]{grid-column:2!important}
+.bottom-nav [data-nav="events"]{grid-column:3!important}
+.bottom-nav .nav-alerts{grid-column:5!important}
+.bottom-nav [data-nav="profile"]{grid-column:6!important}
+.bottom-nav .report{position:absolute!important;left:50%!important;top:-18px!important;transform:translateX(-50%)!important;z-index:2!important;margin:0!important}
 
 .overlay{backdrop-filter:blur(9px)!important;background:rgba(7,23,42,.56)!important}
 .loading-card,.sheet{background:var(--m10-paper)!important;color:var(--m10-ink)!important;border:1px solid var(--m10-line)!important;border-radius:24px!important;box-shadow:var(--m10-shadow-lg)!important}
